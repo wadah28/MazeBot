@@ -112,7 +112,12 @@ public class Maze {
             this.solutions.add(new Solution(endsAtFinish, path.toArray(Direction[]::new)));
         }
 
-        boolean go(Pos pos) {
+        /**
+         * Search for a path from a position.
+         * @param pos The position to start search from.
+         * @return Whether at least one path was found.
+         */
+        boolean searchFromPos(Pos pos) {
             var cell = get(pos);
 
             switch (cell) {
@@ -132,38 +137,52 @@ public class Maze {
                 }
             }
 
-            var neighbours = new Direction[] {
-                    Direction.North,
-                    Direction.East,
-                    Direction.South,
-                    Direction.West,
-            };
+            // Mark this position as visited to avoid searching from here again.
             visited.add(pos);
-            var foundOne = false;
-            for (var dir : neighbours) {
+
+            var foundAtLeastOneSolution = false;
+            for (var dir : Direction.all) {
+                // The neighbouring cell in this direction.
                 var neighbour = pos.addDirection(dir);
 
-                if (get(neighbour) instanceof Wall || visited.contains(neighbour)) {
+                if (get(neighbour) instanceof Wall) {
+                    // This neighbouring cell is a wall.
                     continue;
                 }
-                path.add(dir);
-                if (go(neighbour)) {
-                    foundOne = true;
+
+                if (visited.contains(neighbour)) {
+                    // If a path through this pos was already tried, to not try again.
+                    continue;
                 }
-                path.removeLast();
+                // Add the direction of this neighbour to the current path.
+                path.add(dir);
+
+                // Recursively keep searching from here on.
+                if (searchFromPos(neighbour)) {
+                    foundAtLeastOneSolution = true;
+                }
+
+                path.removeLast(); // backtrack
             }
-            visited.remove(pos);
-            return foundOne;
+
+            visited.remove(pos); // backtrack
+            return foundAtLeastOneSolution;
         }
     }
 
+    /**
+     * Find all paths to the Finish cell of `player` or an Unknown cell.
+     * @param player Whose finish to look for.
+     * @param pos The current position of the bot to start searching from.
+     * @return All solutions (paths) found.
+     */
     public ArrayList<Solution> pathsToFinishOrUnknown(int player, Pos pos) {
-        var cell = this.get(pos);
+        var cell = get(pos);
         if (cell instanceof Wall || cell instanceof MazeCell.Unknown)
             return new ArrayList<Solution>();
 
         var pathSearcher = new PathSearcher(player);
-        pathSearcher.go(pos);
+        pathSearcher.searchFromPos(pos);
         return pathSearcher.solutions;
     }
 }
