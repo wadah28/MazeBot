@@ -3,31 +3,54 @@ package de.soen.bot;
 import java.text.ParseException;
 import java.util.Scanner;
 
-import de.soen.bot.input.*;
-import de.soen.bot.maze.*;
+import de.soen.bot.input.InitialInput;
+import de.soen.bot.input.RoundInput;
+import de.soen.bot.maze.Maze;
 
 public class MazeBot {
     public static void main(String[] args) {
         try (var in = new Scanner(System.in)) {
+            // Read the initial input lines:
+            //   <sizeX> <sizeY> <level>
+            //   <id> <startX> <startY>
             var init = InitialInput.read(in);
 
+            // Initialize the Maze with all edges set to Wall and all inner cells set to Unknown.
             var maze = new Maze(init.mazeSizeX(), init.mazeSizeY());
-            var bot = new Bot(init.playerId(), init.initialPos());
+
+            var bot = new BotController(init.playerId(), init.initialPos());
+
+            // The bot starts by looking at the immediately neighbouring cells.
             BotState state = new BotState.VisitingNeighbours();
+
             while (true) {
+                // Read the input of this round:
+                //   <lastActionResult>
+                //   <cell status (current)>
+                //   <cell status (north)>
+                //   <cell status (east)>
+                //   <cell status (south)>
+                //   <cell status (west)>
                 var input = RoundInput.read(in);
 
-                maze.set(bot.pos, input.currentCell());
-                maze.set(bot.pos.addDirection(Direction.North), input.neighbourCells().north());
-                maze.set(bot.pos.addDirection(Direction.East), input.neighbourCells().east());
-                maze.set(bot.pos.addDirection(Direction.South), input.neighbourCells().south());
-                maze.set(bot.pos.addDirection(Direction.West), input.neighbourCells().west());
+                var pos = bot.getCurrentPos();
+                
+                // Populate the Maze with the new sensor readings.
+                maze.set(pos, input.currentCell());
+                for (var dir : Direction.all) {
+                    maze.set(pos.addDirection(dir), input.neighbouringCell(dir));
+                }
 
-                System.err.println(bot.pos);
+                System.err.println(pos);
                 System.err.println(input);
                 System.err.println(state);
                 System.err.println(maze);
+
+                // Take a step according to the current BotState.
                 state = state.step(maze, bot, input);
+
+                // The Bot has reached its goal, exit the program.
+                if (state instanceof BotState.FinishedState()) break;
             }
         } catch (ParseException e) {
             e.printStackTrace();

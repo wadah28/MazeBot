@@ -6,6 +6,10 @@ import de.soen.bot.*;
 
 public record InitialInput(int mazeSizeX, int mazeSizeY, int level, int playerId, Pos initialPos) {
     public static InitialInput read(Scanner in) {
+        // INIT:
+        //   <sizeX> <sizeY> <level>
+        //   <id> <startX> <startY>
+
         int sizeX = in.nextInt();
         int sizeY = in.nextInt();
         int level = in.nextInt();

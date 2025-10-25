@@ -8,11 +8,11 @@ import de.soen.bot.input.*;
 import de.soen.bot.maze.*;
 
 sealed interface BotState permits BotState.FollowingPlan, BotState.VisitingNeighbours, BotState.FinishedState {
-    BotState step(Maze maze, Bot bot, RoundInput input);
+    BotState step(Maze maze, BotController bot, RoundInput input);
 
     record FollowingPlan(ArrayList<Direction> plan) implements BotState {
         @Override
-        public BotState step(Maze maze, Bot bot, RoundInput input) {
+        public BotState step(Maze maze, BotController bot, RoundInput input) {
             var direction = plan.removeFirst();
             bot.go(direction);
 
@@ -27,16 +27,16 @@ sealed interface BotState permits BotState.FollowingPlan, BotState.VisitingNeigh
 
     record VisitingNeighbours() implements BotState {
         @Override
-        public BotState step(Maze maze, Bot bot, RoundInput input) {
+        public BotState step(Maze maze, BotController bot, RoundInput input) {
             // If the bot is currently at its finish,
-            if (input.currentCell() instanceof Finish(int id) && id == bot.playerId) {
+            if (input.currentCell() instanceof Finish(int id) && id == bot.getPlayerId()) {
                 // then print "finish" and transition into the FinishedState.
                 bot.finish();
                 return new FinishedState();
             }
 
             // Search the entire maze for paths to the finish or undiscovered cells.
-            var paths = maze.pathsToFinishOrUnknown(bot.playerId, bot.pos);
+            var paths = maze.pathsToFinishOrUnknown(bot.getPlayerId(), bot.getCurrentPos());
 
             // If at least one path was found,
             if (!paths.isEmpty()) {
@@ -52,7 +52,7 @@ sealed interface BotState permits BotState.FollowingPlan, BotState.VisitingNeigh
 
             // Check all neighbouring cells for whether they contain the finish.
             for (var dir : Direction.all) {
-                if (maze.get(bot.pos.addDirection(dir)).equals(new Finish(bot.playerId))) {
+                if (maze.get(bot.getCurrentPos().addDirection(dir)).equals(new Finish(bot.getPlayerId()))) {
                     // The cell in this `dir` is the finish, go there!
                     bot.go(dir);
                     return this;
@@ -61,7 +61,7 @@ sealed interface BotState permits BotState.FollowingPlan, BotState.VisitingNeigh
 
             // Check all neighbouring cells for whether they are still unknown.
             for (var dir : Direction.all) {
-                if (maze.get(bot.pos.addDirection(dir)) instanceof MazeCell.Unknown) {
+                if (maze.get(bot.getCurrentPos().addDirection(dir)) instanceof MazeCell.Unknown) {
                     // The cell in this `dir` is still unknown, go there!
                     bot.go(dir);
                     return this;
@@ -77,7 +77,7 @@ sealed interface BotState permits BotState.FollowingPlan, BotState.VisitingNeigh
 
     record FinishedState() implements BotState {
         @Override
-        public BotState step(Maze maze, Bot bot, RoundInput input) {
+        public BotState step(Maze maze, BotController bot, RoundInput input) {
             // Do nothing!
             return this;
         }
