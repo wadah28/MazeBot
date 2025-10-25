@@ -3,8 +3,8 @@ package de.soen.bot.maze;
 import java.text.ParseException;
 import java.util.Scanner;
 
-public sealed interface CellStatus permits Wall, Floor, Finish {
-    public static CellStatus read(Scanner in) throws ParseException {
+public sealed interface Cell permits Wall, Floor, Finish {
+    public static Cell read(Scanner in) throws ParseException {
         // <cell status> = WALL | FLOOR | FINISH <playerId> 0
 
         String line = in.nextLine();

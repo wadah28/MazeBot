@@ -8,9 +8,9 @@ import de.soen.bot.Direction;
 import de.soen.bot.Pos;
 
 public class Maze {
-    MazeCell[][] cells;
-    int width;
-    int height;
+    private MazeCell[][] cells;
+    private int width;
+    private int height;
 
     public Maze(int width, int height) {
         this.cells = new MazeCell[width][height];
@@ -40,11 +40,11 @@ public class Maze {
         }
     }
 
-    public void set(int x, int y, CellStatus cell) {
+    public void set(int x, int y, Cell cell) {
         this.cells[x][y] = (MazeCell) cell;
     }
 
-    public void set(Pos pos, CellStatus cell) {
+    public void set(Pos pos, Cell cell) {
         this.set(pos.x(), pos.y(), cell);
     }
 
@@ -101,7 +101,7 @@ public class Maze {
             this.player = player;
         }
 
-        void addSolution(boolean endsAtFinish) {
+        private void addSolution(boolean endsAtFinish) {
             List<Direction> path = this.path;
             if (!endsAtFinish) {
                 // If instead of leading to a Finish cell, this plan leads to an Unknown cell,

@@ -8,11 +8,11 @@ import de.soen.bot.maze.*;
 
 public record RoundInput(
     String lastActionResult,
-    CellStatus currentCell,
-    CellStatus northCell,
-    CellStatus eastCell,
-    CellStatus southCell,
-    CellStatus westCell
+    Cell currentCell,
+    Cell northCell,
+    Cell eastCell,
+    Cell southCell,
+    Cell westCell
 ) {
     public static RoundInput read(Scanner in) throws ParseException {
         // TURN:
@@ -25,17 +25,17 @@ public record RoundInput(
 
         var lastActionResult = in.nextLine();
         
-        var cellStatusCurrent = CellStatus.read(in);
-        var cellStatusNorth = CellStatus.read(in);
-        var cellStatusEast = CellStatus.read(in);
-        var cellStatusSouth = CellStatus.read(in);
-        var cellStatusWest = CellStatus.read(in);
+        var cellStatusCurrent = Cell.read(in);
+        var cellStatusNorth = Cell.read(in);
+        var cellStatusEast = Cell.read(in);
+        var cellStatusSouth = Cell.read(in);
+        var cellStatusWest = Cell.read(in);
 
         return new RoundInput(lastActionResult, cellStatusCurrent,
                 cellStatusNorth, cellStatusEast, cellStatusSouth, cellStatusWest);
     }
 
-    public CellStatus neighbouringCell(Direction dir) {
+    public Cell neighbouringCell(Direction dir) {
         return switch (dir) {
             case Direction.North() -> northCell;
             case Direction.East() -> eastCell;
