@@ -1,12 +1,12 @@
 {
   "leagueLevel": 1,
-  "mazeId": "04_Kreis",
+  "mazeId": "05_Kreis2",
   "fogOfWar": true,
   "sheetsPerPlayer": 2,
   "randomAgentsPositions": false,
   "maxTurns": 300,
   "agents": [
-    { "nickname": "BestBot", "filename": "BestBot.jar", "active": true },
+    { "nickname": "BestBot", "filename": "fhmazebot-1.0.jar", "active": true },
     { "nickname": "Minimal", "filename": "MinimalBot.jar", "active": true }
   ]
 }
