@@ -21,7 +21,7 @@ public class MazeBot {
             var bot = new BotController(init.playerId(), init.initialPos());
 
             // The bot starts by looking at the immediately neighbouring cells.
-            BotState state = new BotState.VisitingNeighbours();
+            BotState state = new VisitingNeighbours();
 
             while (true) {
                 // Read the input of this round:
@@ -34,7 +34,7 @@ public class MazeBot {
                 var input = RoundInput.read(in);
 
                 var pos = bot.getCurrentPos();
-                
+
                 // Populate the Maze with the new sensor readings.
                 maze.set(pos, input.currentCell());
                 for (var dir : Direction.all) {
@@ -50,7 +50,7 @@ public class MazeBot {
                 state = state.step(maze, bot, input);
 
                 // The Bot has reached its goal, exit the program.
-                if (state instanceof BotState.FinishedState()) break;
+                if (state instanceof FinishedState()) break;
             }
         } catch (ParseException e) {
             e.printStackTrace();
