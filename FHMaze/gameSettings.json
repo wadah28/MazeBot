@@ -1,14 +1,1 @@
-{
-  "leagueLevel": 1,
-  "mazeId": "03_Zickzack",
-  "fogOfWar": false,
-  "sheetsPerPlayer": 2,
-  "randomAgentsPositions": true,
-  "maxTurns": 300,
-  "agents": [
-    { "nickname": "BestBot", "filename": "fhmazebot-1.0.jar", "active": true },
-    { "nickname": "BestBot2", "filename": "fhmazebot-1.0.jar", "active": true },
-    { "nickname": "BestBot3", "filename": "fhmazebot-1.0.jar", "active": true },
-    { "nickname": "BestBot4", "filename": "fhmazebot-1.0.jar", "active": true }
-  ]
-}
+{"leagueLevel":1,"mazeId":"03_Zickzack","fogOfWar":false,"sheetsPerPlayer":2,"randomAgentsPositions":true,"maxTurns":300,"agents":[{"nickname":"BestBot","filename":"Bot.jar","active":true},{"nickname":"BestBot2","filename":"Bot.jar","active":false},{"nickname":"BestBot3","filename":"Bot.jar","active":false},{"nickname":"BestBot4","filename":"Bot.jar","active":false}]}
