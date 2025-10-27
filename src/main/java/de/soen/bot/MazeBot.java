@@ -6,6 +6,8 @@ import java.util.Scanner;
 import de.soen.bot.input.InitialInput;
 import de.soen.bot.input.RoundInput;
 import de.soen.bot.maze.Maze;
+import de.soen.bot.BotController;
+import de.soen.bot.botstate.*;
 
 public class MazeBot {
     public static void main(String[] args) {

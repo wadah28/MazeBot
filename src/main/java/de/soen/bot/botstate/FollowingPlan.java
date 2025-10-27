@@ -1,9 +1,11 @@
-package de.soen.bot;
+package de.soen.bot.botstate;
 
 import java.util.ArrayList;
 
 import de.soen.bot.input.RoundInput;
 import de.soen.bot.maze.Maze;
+import de.soen.bot.BotController;
+import de.soen.bot.Direction;
 
 public record FollowingPlan(ArrayList<Direction> plan) implements BotState {
     @Override

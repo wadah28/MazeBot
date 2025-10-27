@@ -1,7 +1,8 @@
-package de.soen.bot;
+package de.soen.bot.botstate;
 
 import de.soen.bot.input.RoundInput;
 import de.soen.bot.maze.Maze;
+import de.soen.bot.BotController;
 
 public record FinishedState() implements BotState {
     @Override

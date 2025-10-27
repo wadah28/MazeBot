@@ -1,13 +1,15 @@
-package de.soen.bot;
+package de.soen.bot.botstate;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 
+import de.soen.bot.Direction;
 import de.soen.bot.input.RoundInput;
 import de.soen.bot.maze.Finish;
 import de.soen.bot.maze.Maze;
 import de.soen.bot.maze.Unknown;
+import de.soen.bot.BotController;
 
 public record VisitingNeighbours() implements BotState {
     @Override

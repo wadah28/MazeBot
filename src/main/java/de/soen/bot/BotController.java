@@ -2,7 +2,7 @@ package de.soen.bot;
 
 import de.soen.bot.Direction.*;
 
-class BotController {
+public class BotController {
     private int playerId;
     private Pos pos;
 
@@ -20,7 +20,7 @@ class BotController {
      * Move the bot one step in a direction.
      * @param dir The direction to move in.
      */
-    void go(Direction dir) {
+    public void go(Direction dir) {
         var dirName = switch (dir) {
             case East() -> "east";
             case North() -> "north";
@@ -34,21 +34,21 @@ class BotController {
     /**
      * @return The current position of the bot in the Maze.
      */
-    Pos getCurrentPos() {
+    public Pos getCurrentPos() {
         return this.pos;
     }
 
     /**
      * @return The id of the player this bot belongs to.
      */
-    int getPlayerId() {
+    public int getPlayerId() {
         return this.playerId;
     }
 
     /**
      * Finish the game by printing `finish`.
      */
-    void finish() {
+    public void finish() {
         System.out.println("finish");
     }
 }
