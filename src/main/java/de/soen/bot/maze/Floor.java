@@ -1,6 +1,6 @@
 package de.soen.bot.maze;
 
-public record Floor() implements Cell, MazeCell {
+public record Floor() implements Cell {
     public String toString() {
         return "Floor";
     }

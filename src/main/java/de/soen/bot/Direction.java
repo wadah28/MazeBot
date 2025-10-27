@@ -7,7 +7,7 @@ public sealed interface Direction permits Direction.North, Direction.East, Direc
     public static Direction West = new West();
 
     public static Direction[] all = new Direction[] {
-            South, East, North, West,
+            East, North, West, South, 
     };
 
     record North() implements Direction {

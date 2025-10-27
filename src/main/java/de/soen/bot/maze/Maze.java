@@ -8,17 +8,17 @@ import de.soen.bot.Direction;
 import de.soen.bot.Pos;
 
 public class Maze {
-    private MazeCell[][] cells;
+    private Cell[][] cells;
     private int width;
     private int height;
 
     public Maze(int width, int height) {
-        this.cells = new MazeCell[width][height];
+        this.cells = new Cell[width][height];
         this.width = width;
         this.height = height;
 
         // Initialize all cells to the Unknown cell.
-        var empty = new MazeCell.Unknown();
+        var empty = new Unknown();
         for (int x = 0; x < width; x++)
             for (int y = 0; y < height; y++)
                 this.cells[x][y] = empty;
@@ -41,18 +41,18 @@ public class Maze {
     }
 
     public void set(int x, int y, Cell cell) {
-        this.cells[x][y] = (MazeCell) cell;
+        this.cells[x][y] = cell;
     }
 
     public void set(Pos pos, Cell cell) {
         this.set(pos.x(), pos.y(), cell);
     }
 
-    public MazeCell get(int x, int y) {
+    public Cell get(int x, int y) {
         return this.cells[x][y];
     }
 
-    public MazeCell get(Pos pos) {
+    public Cell get(Pos pos) {
         return this.cells[pos.x()][pos.y()];
     }
 
@@ -61,7 +61,7 @@ public class Maze {
         for (int y = 0; y < this.height; y++) {
             for (int x = 0; x < this.width; x++) {
                 char cell = switch (this.cells[x][y]) {
-                    case MazeCell.Unknown() -> '?';
+                    case Unknown() -> '?';
                     case Floor() -> ' ';
                     case Wall() -> '#';
                     case Finish(int playerId) -> Integer.toString(playerId).charAt(0);
@@ -78,12 +78,12 @@ public class Maze {
         @Override
         public int compareTo(Solution other) {
             // If this is a finishing solution but `other` is not, this is smaller than `other`.
-            if (this.isFinish && !other.isFinish)
-                return -1;
-            
-            // If this is not a finishing solution but `other` is, this is bigger than `other`.
-            if (!this.isFinish && other.isFinish)
-                return 1;
+            // if (this.isFinish && !other.isFinish)
+            //     return -1;
+            // 
+            // // If this is not a finishing solution but `other` is, this is bigger than `other`.
+            // if (!this.isFinish && other.isFinish)
+            //     return 1;
             
             // Neither this nor `other` is a finishing solution, compare based on path length.
             return this.path.length - other.path.length;
@@ -121,7 +121,7 @@ public class Maze {
             var cell = get(pos);
 
             switch (cell) {
-                case MazeCell.Unknown() -> {
+                case Unknown() -> {
                     addSolution(false);
                     return true;
                 }
@@ -178,7 +178,7 @@ public class Maze {
      */
     public ArrayList<Solution> pathsToFinishOrUnknown(int player, Pos pos) {
         var cell = get(pos);
-        if (cell instanceof Wall || cell instanceof MazeCell.Unknown)
+        if (cell instanceof Wall || cell instanceof Unknown)
             return new ArrayList<Solution>();
 
         var pathSearcher = new PathSearcher(player);

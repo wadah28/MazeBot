@@ -1,5 +1,5 @@
 package de.soen.bot.maze;
 
-public record Finish(int playerId) implements Cell, MazeCell {
+public record Finish(int playerId) implements Cell {
 }
 

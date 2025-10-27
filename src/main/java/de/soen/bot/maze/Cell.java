@@ -3,7 +3,7 @@ package de.soen.bot.maze;
 import java.text.ParseException;
 import java.util.Scanner;
 
-public sealed interface Cell permits Wall, Floor, Finish {
+public sealed interface Cell permits Wall, Floor, Finish, Unknown {
     public static Cell read(Scanner in) throws ParseException {
         // <cell status> = WALL | FLOOR | FINISH <playerId> 0
 

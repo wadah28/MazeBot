@@ -7,7 +7,7 @@ import java.util.Collections;
 import de.soen.bot.input.RoundInput;
 import de.soen.bot.maze.Finish;
 import de.soen.bot.maze.Maze;
-import de.soen.bot.maze.MazeCell;
+import de.soen.bot.maze.Unknown;
 
 public record VisitingNeighbours() implements BotState {
     @Override
@@ -45,7 +45,7 @@ public record VisitingNeighbours() implements BotState {
 
         // Check all neighbouring cells for whether they are still unknown.
         for (var dir : Direction.all) {
-            if (maze.get(bot.getCurrentPos().addDirection(dir)) instanceof MazeCell.Unknown) {
+            if (maze.get(bot.getCurrentPos().addDirection(dir)) instanceof Unknown) {
                 // The cell in this `dir` is still unknown, go there!
                 bot.go(dir);
                 return this;
