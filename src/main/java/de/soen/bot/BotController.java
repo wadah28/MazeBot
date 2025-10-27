@@ -22,10 +22,10 @@ public class BotController {
      */
     public void go(Direction dir) {
         var dirName = switch (dir) {
-            case East() -> "east";
-            case North() -> "north";
-            case South() -> "south";
-            case West() -> "west";
+            case Direction.East -> "east";
+            case Direction.North -> "north";
+            case Direction.South -> "south";
+            case Direction.West -> "west";
         };
         System.out.println("go " + dirName);
         this.pos = this.pos.addDirection(dir);

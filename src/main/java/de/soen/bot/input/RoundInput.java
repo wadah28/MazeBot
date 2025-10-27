@@ -37,10 +37,10 @@ public record RoundInput(
 
     public Cell neighbouringCell(Direction dir) {
         return switch (dir) {
-            case Direction.North() -> northCell;
-            case Direction.East() -> eastCell;
-            case Direction.South() -> southCell;
-            case Direction.West() -> westCell;
+            case Direction.North -> northCell;
+            case Direction.East -> eastCell;
+            case Direction.South -> southCell;
+            case Direction.West -> westCell;
         };
     }
 }
