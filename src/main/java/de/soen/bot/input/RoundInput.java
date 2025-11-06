@@ -7,13 +7,23 @@ import de.soen.bot.Direction;
 import de.soen.bot.maze.*;
 
 public record RoundInput(
-    String lastActionResult,
+    ActionResult lastActionResult,
     Cell currentCell,
     Cell northCell,
     Cell eastCell,
     Cell southCell,
     Cell westCell
 ) {
+    public enum ActionResult {
+        Blocked,
+        Ok;
+
+        public static ActionResult read(Scanner in) {
+            String line = in.nextLine();
+            if (line.contains("BLOCKED")) return Blocked;
+            return Ok;
+        }
+    }
     public static RoundInput read(Scanner in) throws ParseException {
         // TURN:
         //   <lastActionResult>
@@ -23,7 +33,7 @@ public record RoundInput(
         //   <cell status (south)>
         //   <cell status (west)>
 
-        var lastActionResult = in.nextLine();
+        var lastActionResult = ActionResult.read(in);
         
         var cellStatusCurrent = Cell.read(in);
         var cellStatusNorth = Cell.read(in);

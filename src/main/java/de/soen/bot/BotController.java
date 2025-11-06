@@ -1,10 +1,11 @@
 package de.soen.bot;
 
-import de.soen.bot.Direction.*;
+import java.util.ArrayList;
 
 public class BotController {
     private int playerId;
     private Pos pos;
+    private ArrayList<Pos> path = new ArrayList<>();
 
     /**
      * Construct a new BotController.
@@ -28,6 +29,7 @@ public class BotController {
             case Direction.West -> "west";
         };
         System.out.println("go " + dirName);
+        this.path.add(this.pos);
         this.pos = this.pos.addDirection(dir);
     }
 
@@ -50,5 +52,9 @@ public class BotController {
      */
     public void finish() {
         System.out.println("finish");
+    }
+
+    public void goBack() {
+        this.pos = this.path.removeLast();
     }
 }

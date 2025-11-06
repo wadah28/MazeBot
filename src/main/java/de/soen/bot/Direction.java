@@ -4,10 +4,15 @@ public enum Direction {
     North, East, South, West;
 
     public static Direction[] all = new Direction[] {
-            East, North, West, South, 
+            East, North, West, South,
     };
 
     public String toString() {
-        return "TODO";
+        return switch (this) {
+            case North -> "North";
+            case East -> "East";
+            case West -> "West";
+            case South -> "South";
+        };
     }
 }

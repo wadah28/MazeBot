@@ -6,7 +6,6 @@ import java.util.Scanner;
 import de.soen.bot.input.InitialInput;
 import de.soen.bot.input.RoundInput;
 import de.soen.bot.maze.Maze;
-import de.soen.bot.BotController;
 import de.soen.bot.botstate.*;
 
 public class MazeBot {
@@ -35,6 +34,10 @@ public class MazeBot {
                 //   <cell status (west)>
                 var input = RoundInput.read(in);
 
+                if (input.lastActionResult() == RoundInput.ActionResult.Blocked) {
+                    bot.goBack();
+                }
+
                 var pos = bot.getCurrentPos();
 
                 // Populate the Maze with the new sensor readings.
@@ -43,13 +46,14 @@ public class MazeBot {
                     maze.set(pos.addDirection(dir), input.neighbouringCell(dir));
                 }
 
-                System.err.println(pos);
                 System.err.println(input);
-                System.err.println(state);
                 System.err.println(maze);
-
+                
                 // Take a step according to the current BotState.
                 state = state.step(maze, bot, input);
+                
+                System.err.println(pos);
+                System.err.println(state);
 
                 // The Bot has reached its goal, exit the program.
                 if (state instanceof FinishedState()) break;
