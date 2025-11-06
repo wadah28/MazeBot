@@ -1,7 +1,5 @@
 package de.soen.bot;
 
-import de.soen.bot.Direction.*;
-
 public record Pos(int x, int y) {
     public Pos addDirection(Direction dir) {
         return switch (dir) {

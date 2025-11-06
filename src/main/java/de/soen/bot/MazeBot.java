@@ -43,7 +43,9 @@ public class MazeBot {
                 // Populate the Maze with the new sensor readings.
                 maze.set(pos, input.currentCell());
                 for (var dir : Direction.all) {
-                    maze.set(pos.addDirection(dir), input.neighbouringCell(dir));
+                    var neighbour = pos.addDirection(dir);
+                    if (!maze.isWithinMaze(neighbour)) continue;
+                    maze.set(neighbour, input.neighbouringCell(dir));
                 }
 
                 System.err.println(input);

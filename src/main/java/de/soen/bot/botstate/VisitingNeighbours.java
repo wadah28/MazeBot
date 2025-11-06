@@ -1,7 +1,5 @@
 package de.soen.bot.botstate;
 
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 
 import de.soen.bot.Direction;
@@ -27,7 +25,7 @@ public record VisitingNeighbours() implements BotState {
         // If at least one path was found,
         if (!paths.isEmpty()) {
             // choose the shortest (best) path.
-            var plan = new ArrayList<>(Arrays.asList(Collections.min(paths).path()));
+            var plan = Collections.min(paths).path();
 
             // If the plan is not empty, which means that the destination has not already been reached,
             if (!plan.isEmpty()) {

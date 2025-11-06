@@ -23,4 +23,11 @@ public sealed interface Cell permits Wall, Floor, Finish, Unknown {
 
         throw new ParseException("Failed to parse a CellStatus: \"" + line + "\"", 0);
     }
+
+    /**
+     * @return Whether a bot can walk over this cell.
+     */
+    default public boolean canTraverse() {
+        return false;
+    }
 }
