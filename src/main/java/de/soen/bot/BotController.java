@@ -2,7 +2,10 @@ package de.soen.bot;
 
 import java.util.ArrayList;
 
+import de.soen.bot.maze.Maze;
+
 public class BotController {
+    private Maze maze;
     private int playerId;
     private Pos pos;
     private ArrayList<Pos> path = new ArrayList<>();
@@ -12,7 +15,8 @@ public class BotController {
      * @param playerId The id of the player this bot belongs to.
      * @param pos The starting position of the bot.
      */
-    public BotController(int playerId, Pos pos) {
+    public BotController(Maze maze, int playerId, Pos pos) {
+        this.maze = maze;
         this.playerId = playerId;
         this.pos = pos;
     }
@@ -30,7 +34,7 @@ public class BotController {
         };
         System.out.println("go " + dirName);
         this.path.add(this.pos);
-        this.pos = this.pos.addDirection(dir);
+        this.pos = this.maze.neighbourInDirection(this.pos, dir);
     }
 
     /**

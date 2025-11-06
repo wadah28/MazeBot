@@ -87,6 +87,11 @@ public class Maze {
         return pos.x() >= 0 && pos.x() < width && pos.y() > 0 && pos.y() < height;
     }
 
+    public Pos neighbourInDirection(Pos pos, Direction dir) {
+        var neighbour = pos.addDirection(dir);
+        return new Pos((neighbour.x() + width) % width, (neighbour.y() + height) % height);
+    }
+
     /**
      * Find all surrounding positions of `p` that a bot can walk to.
      * @param p The position whose neighbours to return.
@@ -94,8 +99,7 @@ public class Maze {
      */
     private Stream<Pos> getTraversableNeighbours(Pos p) {
         return Arrays.stream(Direction.all)
-            .map(p::addDirection)
-            .filter(Maze.this::isWithinMaze)
+            .map(dir -> neighbourInDirection(p, dir))
             .filter(neighbour -> get(neighbour).canTraverse());
     }
 
@@ -256,8 +260,7 @@ public class Maze {
                     // If a Floor cell is next to an Unknown cell, then it is interesting.
                     case Floor() -> {
                         for (var dir : Direction.all) {
-                            var neighbour = p.addDirection(dir);
-                            if (!isWithinMaze(neighbour)) continue;
+                            var neighbour = neighbourInDirection(p, dir);
                             if (get(neighbour) instanceof Unknown) yield true;
                         }
                         yield false;

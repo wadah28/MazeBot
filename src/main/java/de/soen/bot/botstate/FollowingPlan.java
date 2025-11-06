@@ -14,7 +14,7 @@ public record FollowingPlan(List<Pos> plan) implements BotState {
         var nextPos = plan.removeFirst();
 
         for (var direction : Direction.all) {
-            if (bot.getCurrentPos().addDirection(direction).equals(nextPos)) {
+            if (maze.neighbourInDirection(bot.getCurrentPos(), direction).equals(nextPos)) {
                 bot.go(direction);
             }
         }

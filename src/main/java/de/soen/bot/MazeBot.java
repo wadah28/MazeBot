@@ -19,7 +19,7 @@ public class MazeBot {
             // Initialize the Maze with all edges set to Wall and all inner cells set to Unknown.
             var maze = new Maze(init.mazeSizeX(), init.mazeSizeY());
 
-            var bot = new BotController(init.playerId(), init.initialPos());
+            var bot = new BotController(maze, init.playerId(), init.initialPos());
 
             // The bot starts by looking at the immediately neighbouring cells.
             BotState state = new VisitingNeighbours();
@@ -43,8 +43,7 @@ public class MazeBot {
                 // Populate the Maze with the new sensor readings.
                 maze.set(pos, input.currentCell());
                 for (var dir : Direction.all) {
-                    var neighbour = pos.addDirection(dir);
-                    if (!maze.isWithinMaze(neighbour)) continue;
+                    var neighbour = maze.neighbourInDirection(pos, dir);
                     maze.set(neighbour, input.neighbouringCell(dir));
                 }
 
