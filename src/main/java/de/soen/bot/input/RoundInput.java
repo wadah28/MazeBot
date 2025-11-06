@@ -15,13 +15,28 @@ public record RoundInput(
     Cell westCell
 ) {
     public enum ActionResult {
+        Ok,
         Blocked,
-        Ok;
+        WrongOrder,
+        NotYours,
+        Empty;
 
-        public static ActionResult read(Scanner in) {
+        public static ActionResult read(Scanner in) throws ParseException {
             String line = in.nextLine();
-            if (line.contains("BLOCKED")) return Blocked;
-            return Ok;
+            return switch (line) {
+                case "OK" -> Ok;
+                case "OK FORM" -> Ok;
+                case "NOK BLOCKED" -> Blocked;
+                case "NOK WRONGORDER" -> WrongOrder;
+                case "NOK NOTYOURS" -> NotYours;
+                case "NOK EMPTY" -> Empty;
+                default -> {
+                    if (line.startsWith("OK ")) {
+                        yield Ok;
+                    }
+                    throw new ParseException(line, 0);
+                }
+            };
         }
     }
     public static RoundInput read(Scanner in) throws ParseException {
