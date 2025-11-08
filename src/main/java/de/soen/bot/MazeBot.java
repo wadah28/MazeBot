@@ -1,12 +1,13 @@
 package de.soen.bot;
 
-import java.text.ParseException;
-import java.util.Scanner;
-
+import de.soen.bot.botstate.BotState;
+import de.soen.bot.botstate.FinishedState;
+import de.soen.bot.botstate.VisitingNeighbours;
 import de.soen.bot.input.InitialInput;
 import de.soen.bot.input.RoundInput;
 import de.soen.bot.maze.Maze;
-import de.soen.bot.botstate.*;
+import java.text.ParseException;
+import java.util.Scanner;
 
 public class MazeBot {
     public static void main(String[] args) {
@@ -17,33 +18,32 @@ public class MazeBot {
             BotState state = new VisitingNeighbours();
 
             while (true) {
-                // 1 protokoll lesen
                 var input = RoundInput.read(in);
-                // falls blockiert
+
                 if (input.lastActionResult() == RoundInput.ActionResult.Blocked) {
                     bot.goBack();
                 }
-                // 3 aktuelle pos holen
+
                 var pos = bot.getCurrentPos();
 
-                // 4. Maze mit neuen Sensoren updaten
                 maze.set(pos, input.currentCell());
                 for (var dir : Direction.all) {
                     var neighbour = maze.neighbourInDirection(pos, dir);
                     maze.set(neighbour, input.neighbouringCell(dir));
                 }
 
+                bot.updateAfterLastAction(input);
+
                 System.err.println(input);
                 System.err.println(maze);
 
-                // 5. BotState entscheidet und ruft evtl. bot.go(...) oder bot.finish()
                 state = state.step(maze, bot, input);
                 System.err.println(pos);
                 System.err.println(state);
 
-                //6 The Bot has reached its goal, exit the program.
-                if (state instanceof FinishedState()) break;
+                if (state instanceof FinishedState) break;
             }
+
         } catch (ParseException e) {
             e.printStackTrace();
         }
