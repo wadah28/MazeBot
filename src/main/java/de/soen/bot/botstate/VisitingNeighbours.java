@@ -1,62 +1,122 @@
 package de.soen.bot.botstate;
 
 import java.util.Collections;
-
+import java.util.List;
+import de.soen.bot.BotController;
 import de.soen.bot.Direction;
 import de.soen.bot.input.RoundInput;
 import de.soen.bot.maze.Finish;
+import de.soen.bot.maze.Form;
 import de.soen.bot.maze.Maze;
+import de.soen.bot.maze.Maze.Solution;
 import de.soen.bot.maze.Unknown;
-import de.soen.bot.BotController;
 
 public record VisitingNeighbours() implements BotState {
+
     @Override
     public BotState step(Maze maze, BotController bot, RoundInput input) {
-        // If the bot is currently at its finish,
-        if (input.currentCell() instanceof Finish finish
-                && finish.playerId() == bot.getPlayerId()) {
-            // then print "finish" and transition into the FinishedState.
-            bot.finish();
-            return new FinishedState();
+
+        if (input.currentCell() instanceof Form form
+                && form.playerId() == bot.getPlayerId()
+                && form.formId() == bot.getNextFormId()
+                && !bot.hasCollectedForm(form.formId())) {
+
+            bot.takeForm(form.formId());
+            return this;
         }
 
-        // Search the entire maze for paths to the finish or undiscovered cells.
-        var paths = maze.pathsToFinishOrUnknown(bot.getPlayerId(), bot.getCurrentPos());
-
-        // If at least one path was found,
-        if (!paths.isEmpty()) {
-            // choose the shortest (best) path.
-            var plan = Collections.min(paths).path();
-
-            // If the plan is not empty, which means that the destination has not already been reached,
-            if (!plan.isEmpty()) {
-                // follow the plan.
-                return new FollowingPlan(plan).step(maze, bot, input);
+        if (input.currentCell() instanceof Finish finish && finish.playerId() == bot.getPlayerId()) {
+            bot.ensureRequiredFormsFromFinish(finish.formCount());
+            if (bot.hasAllForms()) {
+                bot.finish();
+                return new FinishedState();
             }
         }
 
-        // Check all neighbouring cells for whether they contain the finish.
-        for (var dir : Direction.all) {
-            var cell = maze.get(bot.getCurrentPos().addDirection(dir));
 
-            if (cell instanceof Finish finish && finish.playerId() == bot.getPlayerId()) {
-                bot.go(dir);
-                return this;
+        List<Solution> allSolutions = maze.pathsToFinishOrUnknown(bot.getPlayerId(),
+                bot.getCurrentPos());
+        if (!allSolutions.isEmpty()) {
+            Solution best = chooseBestSolution(maze, allSolutions, bot);
+
+            if (best != null && !best.path().isEmpty()) {
+                return new FollowingPlan(best.path()).step(maze, bot, input);
             }
         }
 
-        // Check all neighbouring cells for whether they are still unknown.
         for (var dir : Direction.all) {
             if (maze.get(bot.getCurrentPos().addDirection(dir)) instanceof Unknown) {
-                // The cell in this `dir` is still unknown, go there!
                 bot.go(dir);
                 return this;
             }
         }
-
-        // At this point, no path to an unkown cell or the finish cell could be found.
 
         System.err.println("Failed to find the finish.");
         return new FinishedState();
+    }
+
+    /**
+     * Wählt aus allen Lösungen das sinnvollste Ziel:
+     * - Wenn noch nicht alle Formen da:
+     *   - bevorzugt eigene, noch nicht gesammelte Formen
+     *   - sonst Frontiers (Floor neben Unknown)
+     *   - Finish wird ignoriert, solange noch Formen fehlen
+     * - Wenn alle Formen da:
+     *   - nimmt den kürzesten Pfad zum eigenen Finish
+     */
+    private Solution chooseBestSolution(Maze maze, List<Solution> solutions, BotController bot) {
+        Solution best = null;
+
+        boolean allFormsCollected = bot.hasAllForms();
+
+        for (var sol : solutions) {
+            var path = sol.path();
+            if (path.isEmpty()) continue;
+
+            var dest = path.get(path.size() - 1);
+            var cell = maze.get(dest);
+
+            boolean isOwnFinish = cell instanceof Finish f && f.playerId() == bot.getPlayerId();
+            boolean isOwnForm = cell instanceof Form form
+                                && form.playerId() == bot.getPlayerId()
+                                && !bot.hasCollectedForm(form.formId());
+
+            if (!allFormsCollected) {
+                if (isOwnFinish) {
+                    continue;
+                }
+                if (isOwnForm) {
+                    if (best == null) {
+                        best = sol;
+                    } else if (best.path().size() > path.size()) {
+                        best = sol;
+                    }
+                    continue;
+                }
+
+                if (best == null) {
+                    best = sol;
+                } else if (best.path().size() > path.size()) {
+                    best = sol;
+                }
+            } else {
+                if (!isOwnFinish) {
+                    continue;
+                }
+
+                if (best == null || best.path().size() > path.size()) {
+                    best = sol;
+                }
+            }
+        }
+        if (best == null && !solutions.isEmpty()) {
+            if (allFormsCollected) {
+                return null;
+            } else {
+                return Collections.min(solutions);
+            }
+        }
+
+        return best;
     }
 }
