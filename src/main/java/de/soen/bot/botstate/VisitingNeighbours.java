@@ -19,6 +19,11 @@ import de.soen.bot.maze.Wall;
 public record VisitingNeighbours(Maze maze, BotController bot, CollectedForms forms) implements BotState {
 
     @Override
+    public final String toString() {
+        return this.getClass().getSimpleName();
+    }
+
+    @Override
     public BotState step(Maze maze, BotController bot, RoundInput input) {
 
         if (input.currentCell() instanceof Form form

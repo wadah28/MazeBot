@@ -45,8 +45,9 @@ public class MazeBot {
                 System.err.println(maze);
 
                 state = state.step(maze, bot, input);
-                System.err.println(pos);
-                System.err.println(state);
+
+                System.err.println("Position of bot: " + bot.getCurrentPos());
+                System.err.println("BotState: " + state);
 
                 if (state instanceof FinishedState) break;
             }
