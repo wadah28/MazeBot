@@ -13,7 +13,8 @@ public record VisitingNeighbours() implements BotState {
     @Override
     public BotState step(Maze maze, BotController bot, RoundInput input) {
         // If the bot is currently at its finish,
-        if (input.currentCell() instanceof Finish(int id) && id == bot.getPlayerId()) {
+        if (input.currentCell() instanceof Finish finish
+                && finish.playerId() == bot.getPlayerId()) {
             // then print "finish" and transition into the FinishedState.
             bot.finish();
             return new FinishedState();
@@ -36,8 +37,9 @@ public record VisitingNeighbours() implements BotState {
 
         // Check all neighbouring cells for whether they contain the finish.
         for (var dir : Direction.all) {
-            if (maze.get(bot.getCurrentPos().addDirection(dir)).equals(new Finish(bot.getPlayerId()))) {
-                // The cell in this `dir` is the finish, go there!
+            var cell = maze.get(bot.getCurrentPos().addDirection(dir));
+
+            if (cell instanceof Finish finish && finish.playerId() == bot.getPlayerId()) {
                 bot.go(dir);
                 return this;
             }

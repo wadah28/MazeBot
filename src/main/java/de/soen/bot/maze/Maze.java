@@ -52,7 +52,8 @@ public class Maze {
                     case Unknown() -> '?';
                     case Floor() -> ' ';
                     case Wall() -> '#';
-                    case Finish(int playerId) -> Integer.toString(playerId).charAt(0);
+                    case Finish finish -> Integer.toString(finish.playerId()).charAt(0);
+                    case Form form -> 'F';
                 };
                 sb.append(cell);
             }
@@ -255,7 +256,7 @@ public class Maze {
                 var cell = get(p);
                 boolean isInteresting = switch (cell) {
                     // The finish is certainly interesting!
-                    case Finish(int playerId) -> { yield true; }
+                    case Finish finish -> { yield true; }
 
                     // If a Floor cell is next to an Unknown cell, then it is interesting.
                     case Floor() -> {
@@ -269,6 +270,7 @@ public class Maze {
                     // Uninteresting:
                     case Unknown() -> { yield false; }
                     case Wall() -> { yield false; }
+                    case  Form form -> {yield true; }
                 };
                 if (isInteresting) {
                     interesting.add(p);
@@ -286,8 +288,8 @@ public class Maze {
             // The path is empty, which means the bot is already right beside this point of interest.
             if (path.isEmpty()) continue;
 
-            // Does this path lead to Finish cell?
-            var isFinish = get(interestingPoint) == new Finish(player);
+            var cell = get(interestingPoint);
+            var isFinish = (cell instanceof Finish finish && finish.playerId() == player);
 
             solutions.add(new Solution(isFinish, path));
         }

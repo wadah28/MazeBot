@@ -11,36 +11,22 @@ import de.soen.bot.botstate.*;
 public class MazeBot {
     public static void main(String[] args) {
         try (var in = new Scanner(System.in)) {
-            // Read the initial input lines:
-            //   <sizeX> <sizeY> <level>
-            //   <id> <startX> <startY>
             var init = InitialInput.read(in);
-
-            // Initialize the Maze with all edges set to Wall and all inner cells set to Unknown.
             var maze = new Maze(init.mazeSizeX(), init.mazeSizeY());
-
             var bot = new BotController(maze, init.playerId(), init.initialPos());
-
-            // The bot starts by looking at the immediately neighbouring cells.
             BotState state = new VisitingNeighbours();
 
             while (true) {
-                // Read the input of this round:
-                //   <lastActionResult>
-                //   <cell status (current)>
-                //   <cell status (north)>
-                //   <cell status (east)>
-                //   <cell status (south)>
-                //   <cell status (west)>
+                // 1 protokoll lesen
                 var input = RoundInput.read(in);
-
+                // falls blockiert
                 if (input.lastActionResult() == RoundInput.ActionResult.Blocked) {
                     bot.goBack();
                 }
-
+                // 3 aktuelle pos holen
                 var pos = bot.getCurrentPos();
 
-                // Populate the Maze with the new sensor readings.
+                // 4. Maze mit neuen Sensoren updaten
                 maze.set(pos, input.currentCell());
                 for (var dir : Direction.all) {
                     var neighbour = maze.neighbourInDirection(pos, dir);
@@ -49,14 +35,13 @@ public class MazeBot {
 
                 System.err.println(input);
                 System.err.println(maze);
-                
-                // Take a step according to the current BotState.
+
+                // 5. BotState entscheidet und ruft evtl. bot.go(...) oder bot.finish()
                 state = state.step(maze, bot, input);
-                
                 System.err.println(pos);
                 System.err.println(state);
 
-                // The Bot has reached its goal, exit the program.
+                //6 The Bot has reached its goal, exit the program.
                 if (state instanceof FinishedState()) break;
             }
         } catch (ParseException e) {
