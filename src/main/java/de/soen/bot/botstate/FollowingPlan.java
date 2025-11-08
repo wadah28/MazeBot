@@ -8,7 +8,7 @@ import de.soen.bot.BotController;
 import de.soen.bot.Direction;
 import de.soen.bot.Pos;
 
-public record FollowingPlan(List<Pos> plan) implements BotState {
+public record FollowingPlan(List<Pos> plan, BotState stateAfterPlan) implements BotState {
     @Override
     public BotState step(Maze maze, BotController bot, RoundInput input) {
         var nextPos = plan.removeFirst();
@@ -20,8 +20,8 @@ public record FollowingPlan(List<Pos> plan) implements BotState {
         }
 
         if (plan.isEmpty()) {
-            // The plan has been executed, switch back to directly looking at the neighbouring cells.
-            return new VisitingNeighbours();
+            // The plan has been executed, switch to the next BotState.
+            return stateAfterPlan;
         }
 
         return this;

@@ -1,0 +1,40 @@
+package de.soen.bot;
+
+import java.util.HashSet;
+import java.util.Optional;
+
+public class CollectedForms {
+    private Optional<Integer> totalForms = Optional.empty();
+    private HashSet<Integer> collectedForms = new HashSet<>();
+
+    public void setTotalForms(int totalForms) {
+        assert(!this.totalForms.isEmpty());
+        this.totalForms = Optional.of(totalForms);
+    }
+
+    public boolean formHasBeenCollected(int form) {
+        return this.collectedForms.contains(form);
+    }
+
+    public boolean canCollectForm(int form) {
+        // No form can be collected twice.
+        if (this.collectedForms.contains(form)) return false;
+
+        // The forms need to be collected in order.
+        for (int i = 1; i < form; i++) {
+            if (!this.collectedForms.contains(i)) return false;
+        }
+        
+        return true;
+    }
+
+    public void addCollectedForm(int form) {
+        this.collectedForms.add(form);
+    }
+
+    public boolean allFormsHaveBeenCollected() {
+        return this.totalForms
+            .map(totalForms -> this.collectedForms.size() == totalForms)
+            .orElse(false);
+    }
+}

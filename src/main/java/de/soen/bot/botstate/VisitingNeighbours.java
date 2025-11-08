@@ -1,62 +1,65 @@
 package de.soen.bot.botstate;
 
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import de.soen.bot.BotController;
+import de.soen.bot.CollectedForms;
 import de.soen.bot.Direction;
+import de.soen.bot.Pos;
 import de.soen.bot.input.RoundInput;
+import de.soen.bot.maze.Cell;
 import de.soen.bot.maze.Finish;
+import de.soen.bot.maze.Floor;
 import de.soen.bot.maze.Form;
 import de.soen.bot.maze.Maze;
-import de.soen.bot.maze.Maze.Solution;
 import de.soen.bot.maze.Unknown;
+import de.soen.bot.maze.Wall;
 
-public record VisitingNeighbours() implements BotState {
+public record VisitingNeighbours(Maze maze, BotController bot, CollectedForms forms) implements BotState {
 
     @Override
     public BotState step(Maze maze, BotController bot, RoundInput input) {
 
         if (input.currentCell() instanceof Form form
                 && form.playerId() == bot.getPlayerId()
-                && form.formId() == bot.getNextFormId()
-                && !bot.hasCollectedForm(form.formId())) {
+                && forms.canCollectForm(form.formId())) {
 
             bot.takeForm(form.formId());
+            forms.addCollectedForm(form.formId());
+
             return this;
         }
 
         if (input.currentCell() instanceof Finish finish && finish.playerId() == bot.getPlayerId()) {
-            bot.ensureRequiredFormsFromFinish(finish.formCount());
-            if (bot.hasAllForms()) {
+            if (forms.allFormsHaveBeenCollected()) {
                 bot.finish();
                 return new FinishedState();
             }
         }
 
 
-        List<Solution> allSolutions = maze.pathsToFinishOrUnknown(bot.getPlayerId(),
-                bot.getCurrentPos());
-        if (!allSolutions.isEmpty()) {
-            Solution best = chooseBestSolution(maze, allSolutions, bot);
+        List<Maze.Path> allPaths = maze.findPaths(bot.getPlayerId(), bot.getCurrentPos(), this::isCellInteresting);
 
-            if (best != null && !best.path().isEmpty()) {
-                return new FollowingPlan(best.path()).step(maze, bot, input);
-            }
+        if (!allPaths.isEmpty()) {
+            var bestPath = chooseBestPath(allPaths);
+
+            assert(!bestPath.isEmpty());
+
+            // follow the plan.
+            return new FollowingPlan(bestPath, this).step(maze, bot, input);
         }
 
-        for (var dir : Direction.all) {
-            if (maze.get(bot.getCurrentPos().addDirection(dir)) instanceof Unknown) {
-                bot.go(dir);
-                return this;
-            }
-        }
-
-        System.err.println("Failed to find the finish.");
+        System.err.println("Failed to make progress.");
         return new FinishedState();
     }
 
+    private boolean finishIsUsable(Finish finish) {
+        return finish.playerId() == bot.getPlayerId() && forms.allFormsHaveBeenCollected();
+    }
+
     /**
-     * Wählt aus allen Lösungen das sinnvollste Ziel:
+     * Wählt aus allen Pfaden den sinnvollsten:
      * - Wenn noch nicht alle Formen da:
      *   - bevorzugt eigene, noch nicht gesammelte Formen
      *   - sonst Frontiers (Floor neben Unknown)
@@ -64,59 +67,87 @@ public record VisitingNeighbours() implements BotState {
      * - Wenn alle Formen da:
      *   - nimmt den kürzesten Pfad zum eigenen Finish
      */
-    private Solution chooseBestSolution(Maze maze, List<Solution> solutions, BotController bot) {
-        Solution best = null;
+    private Maze.Path chooseBestPath(List<Maze.Path> paths) {
 
-        boolean allFormsCollected = bot.hasAllForms();
+        // Dieser Comparator vergleicht Pfade anhand ihrer Endpunkte.
+        Comparator<Cell> cellComparator = new Comparator<Cell>() {
+            @Override
+            public int compare(Cell a, Cell b) {
+                boolean aIsFinish = a instanceof Finish finish && finishIsUsable(finish);
+                boolean bIsFinish = b instanceof Finish finish && finishIsUsable(finish);
 
-        for (var sol : solutions) {
-            var path = sol.path();
-            if (path.isEmpty()) continue;
+                // Führen beide Pfade zum Ziel, sind sie gleich gut.
+                if (aIsFinish && bIsFinish) return 0;
 
-            var dest = path.get(path.size() - 1);
-            var cell = maze.get(dest);
+                // a führt zum Ziel, b nicht, also ist a besser.
+                if (aIsFinish) return -1;
 
-            boolean isOwnFinish = cell instanceof Finish f && f.playerId() == bot.getPlayerId();
-            boolean isOwnForm = cell instanceof Form form
-                                && form.playerId() == bot.getPlayerId()
-                                && !bot.hasCollectedForm(form.formId());
+                // b führt zum Ziel, a nicht, also ist a schlechter.
+                if (bIsFinish) return 1;
 
-            if (!allFormsCollected) {
-                if (isOwnFinish) {
-                    continue;
-                }
-                if (isOwnForm) {
-                    if (best == null) {
-                        best = sol;
-                    } else if (best.path().size() > path.size()) {
-                        best = sol;
-                    }
-                    continue;
-                }
+                // Weder a noch b führen direkt zum Ziel.
+                // Vergleiche sie stattdessen daran, ob sie zu dem als nächstes gebrauchten Form führen.
+                boolean aIsCollectableForm = a instanceof Form(int playerId, int formId) && playerId == bot.getPlayerId() && forms.canCollectForm(formId);
+                boolean bIsCollectableForm = b instanceof Form(int playerId, int formId) && playerId == bot.getPlayerId() && forms.canCollectForm(formId);
 
-                if (best == null) {
-                    best = sol;
-                } else if (best.path().size() > path.size()) {
-                    best = sol;
-                }
-            } else {
-                if (!isOwnFinish) {
-                    continue;
-                }
+                // a und b führen beide zum nächsten gebrauchten Form, sie sind gleich gut.
+                if (aIsCollectableForm && bIsCollectableForm) return 0;
 
-                if (best == null || best.path().size() > path.size()) {
-                    best = sol;
-                }
+                // a führt zum Form, b nicht, also ist a besser.
+                if (aIsCollectableForm) return -1;
+
+                // b führt zum Form, a nicht, also ich a schlechter.
+                if (bIsCollectableForm) return 1;
+                
+                // Die Pfade führen weder zum Ziel noch zu einem Form, also sind sie gleichermaßen schlecht.
+                return 0;
             }
-        }
-        if (best == null && !solutions.isEmpty()) {
-            if (allFormsCollected) {
-                return null;
-            } else {
-                return Collections.min(solutions);
-            }
-        }
+        };
 
-        return best;
+        Comparator<Maze.Path> pathComparator = Comparator
+            // Vergleiche die Pfade nach den Cells an ihren Endpunkten.
+            .comparing((Maze.Path path) -> path.endCell(), cellComparator)
+
+            // Falls zwei Pfade gleich gute Endpunkte haben, wähle den kürzeren Pfad.
+            .thenComparing(Comparator.comparingInt(path -> path.size()));
+
+        // Wähle den besten plan, mit Hilfe des Comparators.
+        return Collections.min(paths, pathComparator);
+    }
+
+    private boolean isCellInteresting(Pos pos) {
+        // Any known cell which is next to an Unknown cell, is interesting.
+        if (!(maze.get(pos) instanceof Unknown) && isNextToUnknownCell(pos)) return true;
+
+        return switch (maze.get(pos)) {
+            // The finish is certainly interesting,
+            case Finish finish -> {
+                // if it is usable yet.
+                yield finishIsUsable(finish);
+            }
+
+            // Uninteresting:
+            case Unknown() -> {
+                yield false;
+            }
+            case Wall() -> {
+                yield false;
+            }
+            case Floor() -> {
+                yield false;
+            }
+            case Form(int playerId, int formId) -> {
+                yield playerId == bot.getPlayerId() && forms.canCollectForm(formId);
+            }
+        };
+    }
+
+    private boolean isNextToUnknownCell(Pos pos) {
+        for (var dir : Direction.all) {
+            var neighbour = maze.neighbourInDirection(pos, dir);
+            if (maze.get(neighbour) instanceof Unknown)
+                return true;
+        }
+        return false;
     }
 }

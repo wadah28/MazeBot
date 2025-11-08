@@ -5,6 +5,8 @@ import de.soen.bot.botstate.FinishedState;
 import de.soen.bot.botstate.VisitingNeighbours;
 import de.soen.bot.input.InitialInput;
 import de.soen.bot.input.RoundInput;
+import de.soen.bot.maze.Cell;
+import de.soen.bot.maze.Finish;
 import de.soen.bot.maze.Maze;
 import java.text.ParseException;
 import java.util.Scanner;
@@ -15,7 +17,8 @@ public class MazeBot {
             var init = InitialInput.read(in);
             var maze = new Maze(init.mazeSizeX(), init.mazeSizeY());
             var bot = new BotController(maze, init.playerId(), init.initialPos());
-            BotState state = new VisitingNeighbours();
+            var forms = new CollectedForms();
+            BotState state = new VisitingNeighbours(maze, bot, forms);
 
             while (true) {
                 var input = RoundInput.read(in);
@@ -32,7 +35,11 @@ public class MazeBot {
                     maze.set(neighbour, input.neighbouringCell(dir));
                 }
 
-                bot.updateAfterLastAction(input);
+                for (Cell cell : new Cell[] { input.currentCell(), input.northCell(), input.southCell(), input.westCell(), input.eastCell() }) {
+                    if (cell instanceof Finish finish) {
+                        forms.setTotalForms(finish.formCount());
+                    }
+                }
 
                 System.err.println(input);
                 System.err.println(maze);
