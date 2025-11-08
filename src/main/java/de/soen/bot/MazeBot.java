@@ -2,7 +2,7 @@ package de.soen.bot;
 
 import de.soen.bot.botstate.BotState;
 import de.soen.bot.botstate.FinishedState;
-import de.soen.bot.botstate.VisitingNeighbours;
+import de.soen.bot.botstate.PlanningState;
 import de.soen.bot.input.InitialInput;
 import de.soen.bot.input.RoundInput;
 import de.soen.bot.maze.Cell;
@@ -18,7 +18,7 @@ public class MazeBot {
             var maze = new Maze(init.mazeSizeX(), init.mazeSizeY());
             var bot = new BotController(maze, init.playerId(), init.initialPos());
             var forms = new CollectedForms();
-            BotState state = new VisitingNeighbours(maze, bot, forms);
+            BotState state = new PlanningState(maze, bot, forms);
 
             while (true) {
                 var input = RoundInput.read(in);

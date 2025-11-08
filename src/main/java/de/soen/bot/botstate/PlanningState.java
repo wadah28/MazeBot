@@ -16,7 +16,7 @@ import de.soen.bot.maze.Maze;
 import de.soen.bot.maze.Unknown;
 import de.soen.bot.maze.Wall;
 
-public record VisitingNeighbours(Maze maze, BotController bot, CollectedForms forms) implements BotState {
+public record PlanningState(Maze maze, BotController bot, CollectedForms forms) implements BotState {
 
     @Override
     public final String toString() {
