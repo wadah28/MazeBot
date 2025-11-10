@@ -16,7 +16,7 @@ public class MazeBot {
         try (var in = new Scanner(System.in)) {
             var init = InitialInput.read(in);
             var maze = new Maze(init.mazeSizeX(), init.mazeSizeY());
-            var bot = new BotController(maze, init.playerId(), init.initialPos());
+            BotController bot = new StdoutBotController(maze, init.playerId(), init.initialPos());
             var forms = new CollectedForms();
             BotState state = new PlanningState(maze, bot, forms);
 
