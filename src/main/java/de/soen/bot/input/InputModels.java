@@ -5,7 +5,7 @@ import java.util.Scanner;
 
 import de.soen.bot.Direction;
 import de.soen.bot.Pos;
-import de.soen.bot.maze.Cell;
+import de.soen.bot.maze.*;
 
 public final class InputModels {
 
@@ -84,11 +84,11 @@ public final class InputModels {
 
             var lastActionResult = ActionResult.read(in);
 
-            var cellStatusCurrent = Cell.read(in);
-            var cellStatusNorth   = Cell.read(in);
-            var cellStatusEast    = Cell.read(in);
-            var cellStatusSouth   = Cell.read(in);
-            var cellStatusWest    = Cell.read(in);
+            var cellStatusCurrent = readCell(in);
+            var cellStatusNorth   = readCell(in);
+            var cellStatusEast    = readCell(in);
+            var cellStatusSouth   = readCell(in);
+            var cellStatusWest    = readCell(in);
 
             return new RoundInput(
                     lastActionResult,
@@ -98,6 +98,39 @@ public final class InputModels {
                     cellStatusSouth,
                     cellStatusWest
             );
+        }
+
+        private static Cell readCell(Scanner in) throws ParseException {
+            // <cell status> = WALL
+            //                | FLOOR
+            //                | FINISH <playerId> <formCount>
+            //                | FORM   <playerId> <formId>
+
+            String line = in.nextLine();
+
+            if (line.equals("WALL"))
+                return new Wall();
+
+            if (line.equals("FLOOR"))
+                return new Floor();
+
+            if (line.startsWith("FINISH ")) {
+                var splits    = line.split(" ");
+                var playerId  = Integer.parseInt(splits[1]);
+                var formCount = Integer.parseInt(splits[2]);   // ← HIER definierst du formCount
+
+                return new Finish(playerId, formCount);
+            }
+
+            if (line.startsWith("FORM ")) {
+                var splits   = line.split(" ");
+                var playerId = Integer.parseInt(splits[1]);
+                var formId   = Integer.parseInt(splits[2]);
+
+                return new Form(playerId, formId);
+            }
+
+            throw new ParseException("Failed to parse a CellStatus: \"" + line + "\"", 0);
         }
 
         public Cell neighbouringCell(Direction dir) {
