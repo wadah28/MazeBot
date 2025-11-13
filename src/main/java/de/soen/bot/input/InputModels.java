@@ -84,11 +84,11 @@ public final class InputModels {
 
             var lastActionResult = ActionResult.readActionResult(in);
 
-            var cellStatusCurrent = readCell(in);
-            var cellStatusNorth   = readCell(in);
-            var cellStatusEast    = readCell(in);
-            var cellStatusSouth   = readCell(in);
-            var cellStatusWest    = readCell(in);
+            var cellStatusCurrent = Cell.readStringToCellTyp(in);
+            var cellStatusNorth   = Cell.readStringToCellTyp(in);
+            var cellStatusEast    = Cell.readStringToCellTyp(in);
+            var cellStatusSouth   = Cell.readStringToCellTyp(in);
+            var cellStatusWest    = Cell.readStringToCellTyp(in);
 
             return new RoundInput(
                     lastActionResult,
@@ -99,8 +99,16 @@ public final class InputModels {
                     cellStatusWest
             );
         }
+        public Cell neighbouringCell(Direction dir) {
+            return switch (dir) {
+                case North -> northCell;
+                case East  -> eastCell;
+                case South -> southCell;
+                case West  -> westCell;
+            };
+        }
 
-        private static Cell readCell(Scanner in) throws ParseException {
+       /* private static Cell readCell(Scanner in) throws ParseException {
             // <cell status> = WALL
             //                | FLOOR
             //                | FINISH <playerId> <formCount>
@@ -131,15 +139,6 @@ public final class InputModels {
             }
 
             throw new ParseException("Failed to parse a CellStatus: \"" + line + "\"", 0);
-        }
-
-        public Cell neighbouringCell(Direction dir) {
-            return switch (dir) {
-                case North -> northCell;
-                case East  -> eastCell;
-                case South -> southCell;
-                case West  -> westCell;
-            };
-        }
+        }*/
     }
 }
