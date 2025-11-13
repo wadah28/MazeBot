@@ -5,7 +5,7 @@ import java.util.Scanner;
 
 import de.soen.bot.Direction;
 import de.soen.bot.Pos;
-import de.soen.bot.maze.*;
+import de.soen.bot.maze.Cell;
 
 public final class InputModels {
 
