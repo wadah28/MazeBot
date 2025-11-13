@@ -13,7 +13,7 @@ import java.util.Scanner;
 public class MazeBot {
     public static void main(String[] args) {
         try (var in = new Scanner(System.in)) {
-            var init = InputModels.InitialInput.readInitInput(in);
+            var init = InputModels.InitialInput.readInit(in);
             var maze = new Maze(init.mazeSizeX(), init.mazeSizeY());
             BotController bot = new StdoutBotController(maze, init.playerId(), init.initialPos());
             var forms = new CollectedForms();
