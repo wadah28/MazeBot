@@ -5,7 +5,7 @@ import java.util.Scanner;
 
 import de.soen.bot.Direction;
 import de.soen.bot.Pos;
-import de.soen.bot.maze.Cell;
+import de.soen.bot.maze.*;
 
 public final class InputModels {
 
@@ -84,11 +84,11 @@ public final class InputModels {
 
             var lastActionResult = ActionResult.readActionResult(in);
 
-            var cellStatusCurrent = Cell.readStringToCellTyp(in);
-            var cellStatusNorth   = Cell.readStringToCellTyp(in);
-            var cellStatusEast    = Cell.readStringToCellTyp(in);
-            var cellStatusSouth   = Cell.readStringToCellTyp(in);
-            var cellStatusWest    = Cell.readStringToCellTyp(in);
+            var cellStatusCurrent = readStringToCellTyp(in);
+            var cellStatusNorth   = readStringToCellTyp(in);
+            var cellStatusEast    = readStringToCellTyp(in);
+            var cellStatusSouth   = readStringToCellTyp(in);
+            var cellStatusWest    = readStringToCellTyp(in);
 
             return new RoundInput(
                     lastActionResult,
@@ -106,6 +106,35 @@ public final class InputModels {
                 case South -> southCell;
                 case West  -> westCell;
             };
+        }
+
+        static Cell CellFactory(String line) throws ParseException {
+            String trimmed = line.trim();
+            String[] parts = trimmed.split("\\s+");
+            String type = parts[0];
+
+            return switch (type) {
+                case "WALL"   -> new Wall();
+                case "FLOOR"  -> new Floor();
+                case "UNKNOWN"-> new Unknown();
+                case "FINISH" -> {
+                    int playerId  = Integer.parseInt(parts[1]);
+                    int formCount = Integer.parseInt(parts[2]);
+                    yield new Finish(playerId, formCount);
+                }
+
+                case "FORM" -> {
+                    int playerId = Integer.parseInt(parts[1]);
+                    int formId   = Integer.parseInt(parts[2]);
+                    yield new Form(playerId, formId);
+                }
+
+                default -> throw new ParseException("Unknown cell type: " + line, 0);
+            };
+        }
+        static Cell readStringToCellTyp(Scanner in) throws ParseException {
+            String line = in.nextLine();
+            return CellFactory(line);
         }
 
        /* private static Cell readCell(Scanner in) throws ParseException {
