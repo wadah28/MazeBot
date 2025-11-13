@@ -19,7 +19,7 @@ public final class InputModels {
             int playerId,
             Pos initialPos
     ) {
-        public static InitialInput read(Scanner in) {
+        public static InitialInput readInit(Scanner in) {
             // INIT:
             //   <sizeX> <sizeY> <level>
             //   <id> <startX> <startY>
@@ -54,7 +54,7 @@ public final class InputModels {
             NotYours,
             Empty;
 
-            public static ActionResult read(Scanner in) throws ParseException {
+            public static ActionResult readActionResult(Scanner in) throws ParseException {
                 String line = in.nextLine();
                 return switch (line) {
                     case "OK" -> Ok;
@@ -73,7 +73,7 @@ public final class InputModels {
             }
         }
 
-        public static RoundInput read(Scanner in) throws ParseException {
+        public static RoundInput readRoundInput(Scanner in) throws ParseException {
             // TURN:
             //   <lastActionResult>
             //   <cell status (current)>
@@ -82,7 +82,7 @@ public final class InputModels {
             //   <cell status (south)>
             //   <cell status (west)>
 
-            var lastActionResult = ActionResult.read(in);
+            var lastActionResult = ActionResult.readActionResult(in);
 
             var cellStatusCurrent = readCell(in);
             var cellStatusNorth   = readCell(in);
