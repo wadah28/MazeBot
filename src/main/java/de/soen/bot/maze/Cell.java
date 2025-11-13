@@ -5,7 +5,7 @@ import java.util.Scanner;
 
 public sealed interface Cell permits Wall, Floor, Finish, Unknown, Form {
 
-    public static Cell read(Scanner in) throws ParseException {
+    public static Cell readCell(Scanner in) throws ParseException {
         // <cell status> = WALL
         //                | FLOOR
         //                | FINISH <playerId> <formCount>

@@ -19,7 +19,7 @@ public final class InputModels {
             int playerId,
             Pos initialPos
     ) {
-        public static InitialInput read(Scanner in) {
+        public static InitialInput readInitInput(Scanner in) {
             // INIT:
             //   <sizeX> <sizeY> <level>
             //   <id> <startX> <startY>
@@ -38,14 +38,7 @@ public final class InputModels {
     }
 
     // 2) RoundInput
-    public record RoundInput(
-            ActionResult lastActionResult,
-            Cell currentCell,
-            Cell northCell,
-            Cell eastCell,
-            Cell southCell,
-            Cell westCell
-    ) {
+    public record RoundInput(ActionResult lastActionResult, Cell currentCell, Cell northCell, Cell eastCell, Cell southCell, Cell westCell) {
 
         public enum ActionResult {
             Ok,
@@ -54,7 +47,7 @@ public final class InputModels {
             NotYours,
             Empty;
 
-            public static ActionResult read(Scanner in) throws ParseException {
+            public static ActionResult readActionResult(Scanner in) throws ParseException {
                 String line = in.nextLine();
                 return switch (line) {
                     case "OK" -> Ok;
@@ -73,7 +66,7 @@ public final class InputModels {
             }
         }
 
-        public static RoundInput read(Scanner in) throws ParseException {
+        public static RoundInput readRoundInput(Scanner in) throws ParseException {
             // TURN:
             //   <lastActionResult>
             //   <cell status (current)>
@@ -82,13 +75,13 @@ public final class InputModels {
             //   <cell status (south)>
             //   <cell status (west)>
 
-            var lastActionResult = ActionResult.read(in);
+            var lastActionResult = ActionResult.readActionResult(in);
 
-            var cellStatusCurrent = Cell.read(in);
-            var cellStatusNorth   = Cell.read(in);
-            var cellStatusEast    = Cell.read(in);
-            var cellStatusSouth   = Cell.read(in);
-            var cellStatusWest    = Cell.read(in);
+            var cellStatusCurrent = Cell.readCell(in);
+            var cellStatusNorth   = Cell.readCell(in);
+            var cellStatusEast    = Cell.readCell(in);
+            var cellStatusSouth   = Cell.readCell(in);
+            var cellStatusWest    = Cell.readCell(in);
 
             return new RoundInput(
                     lastActionResult,

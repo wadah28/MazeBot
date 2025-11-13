@@ -13,14 +13,14 @@ import java.util.Scanner;
 public class MazeBot {
     public static void main(String[] args) {
         try (var in = new Scanner(System.in)) {
-            var init = InputModels.InitialInput.read(in);
+            var init = InputModels.InitialInput.readInitInput(in);
             var maze = new Maze(init.mazeSizeX(), init.mazeSizeY());
             BotController bot = new StdoutBotController(maze, init.playerId(), init.initialPos());
             var forms = new CollectedForms();
             BotState state = new PlanningState(maze, bot, forms);
 
             while (true) {
-                var input = InputModels.RoundInput.read(in);
+                var input = InputModels.RoundInput.readRoundInput(in);
                 if (input.lastActionResult() == InputModels.RoundInput.ActionResult.Blocked) {
                     bot.goBack();
                 }
