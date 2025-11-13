@@ -6,5 +6,5 @@ import de.soen.bot.BotController;
 
 public interface BotState {
 
-    BotState step(Maze maze, BotController bot, RoundInput input);
+    BotState step(Maze maze, BotController bot, InputModels.RoundInput input);
 }

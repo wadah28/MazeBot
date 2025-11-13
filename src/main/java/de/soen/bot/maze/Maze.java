@@ -83,6 +83,12 @@ public class Maze {
         return pos.x() >= 0 && pos.x() < width && pos.y() > 0 && pos.y() < height;
     }
 
+    /***
+     * um negative werte zu verhindern wenn keine Wall am Kante der Labyrinth gibt springt er auf gleich x/y achse in umgekehrte Richtung
+     * @param pos akteulle pos  oder eingegeben pos meistns getcurrentPos()
+     * @param dir die Richtung
+     * @return
+     */
     public Pos neighbourInDirection(Pos pos, Direction dir) {
         var neighbour = pos.addDirection(dir);
         return new Pos((neighbour.x() + width) % width, (neighbour.y() + height) % height);

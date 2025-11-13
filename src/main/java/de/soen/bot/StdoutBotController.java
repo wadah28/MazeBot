@@ -1,15 +1,6 @@
 package de.soen.bot;
 
-import de.soen.bot.botstate.BotState;
-import de.soen.bot.botstate.FinishedState;
-import de.soen.bot.botstate.PlanningState;
-import de.soen.bot.input.InitialInput;
-import de.soen.bot.input.RoundInput;
-import de.soen.bot.maze.Cell;
-import de.soen.bot.maze.Finish;
 import de.soen.bot.maze.Maze;
-import java.text.ParseException;
-import java.util.Scanner;
 import java.util.ArrayList;
 
 public class StdoutBotController implements BotController {

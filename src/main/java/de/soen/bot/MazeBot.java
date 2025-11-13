@@ -3,8 +3,7 @@ package de.soen.bot;
 import de.soen.bot.botstate.BotState;
 import de.soen.bot.botstate.FinishedState;
 import de.soen.bot.botstate.PlanningState;
-import de.soen.bot.input.InitialInput;
-import de.soen.bot.input.RoundInput;
+import de.soen.bot.input.InputModels;
 import de.soen.bot.maze.Cell;
 import de.soen.bot.maze.Finish;
 import de.soen.bot.maze.Maze;
@@ -14,19 +13,17 @@ import java.util.Scanner;
 public class MazeBot {
     public static void main(String[] args) {
         try (var in = new Scanner(System.in)) {
-            var init = InitialInput.read(in);
+            var init = InputModels.InitialInput.read(in);
             var maze = new Maze(init.mazeSizeX(), init.mazeSizeY());
             BotController bot = new StdoutBotController(maze, init.playerId(), init.initialPos());
             var forms = new CollectedForms();
             BotState state = new PlanningState(maze, bot, forms);
 
             while (true) {
-                var input = RoundInput.read(in);
-
-                if (input.lastActionResult() == RoundInput.ActionResult.Blocked) {
+                var input = InputModels.RoundInput.read(in);
+                if (input.lastActionResult() == InputModels.RoundInput.ActionResult.Blocked) {
                     bot.goBack();
                 }
-
                 var pos = bot.getCurrentPos();
 
                 maze.set(pos, input.currentCell());

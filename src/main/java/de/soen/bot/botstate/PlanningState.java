@@ -7,7 +7,7 @@ import de.soen.bot.BotController;
 import de.soen.bot.CollectedForms;
 import de.soen.bot.Direction;
 import de.soen.bot.Pos;
-import de.soen.bot.input.RoundInput;
+import de.soen.bot.input.InputModels;
 import de.soen.bot.maze.Cell;
 import de.soen.bot.maze.Finish;
 import de.soen.bot.maze.Floor;
@@ -24,7 +24,7 @@ public record PlanningState(Maze maze, BotController bot, CollectedForms forms) 
     }
 
     @Override
-    public BotState step(Maze maze, BotController bot, RoundInput input) {
+    public BotState step(Maze maze, BotController bot, InputModels.RoundInput input) {
 
         if (input.currentCell() instanceof Form form
                 && form.playerId() == bot.getPlayerId()
@@ -49,7 +49,7 @@ public record PlanningState(Maze maze, BotController bot, CollectedForms forms) 
         if (!allPaths.isEmpty()) {
             var bestPath = chooseBestPath(allPaths);
 
-            assert(!bestPath.isEmpty());
+            assert(!bestPath.isEmpty()); //darf nicht passieren
 
             // follow the plan.
             return new FollowingPlan(bestPath, this).step(maze, bot, input);
