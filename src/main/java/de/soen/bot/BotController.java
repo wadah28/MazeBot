@@ -1,8 +1,5 @@
 package de.soen.bot;
 
-import java.util.ArrayList;
-import de.soen.bot.maze.Maze;
-
 public interface BotController {
     public void go(Direction dir);
 

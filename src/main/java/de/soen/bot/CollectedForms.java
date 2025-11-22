@@ -8,7 +8,9 @@ public class CollectedForms {
     private HashSet<Integer> collectedForms = new HashSet<>();
 
     public void setTotalForms(int totalForms) {
-        assert(!this.totalForms.isEmpty());
+        if (this.totalForms.isPresent() && this.totalForms.get() != totalForms)
+            throw new IllegalStateException("The number of totalForms cannot change.");
+        
         this.totalForms = Optional.of(totalForms);
     }
 
@@ -29,12 +31,14 @@ public class CollectedForms {
     }
 
     public void addCollectedForm(int form) {
+        if (form <= 0) throw new IllegalArgumentException("Form Ids must be greater than zero.");
+        if (!canCollectForm(form)) throw new IllegalArgumentException("Cannot collect form " + form + ".");
         this.collectedForms.add(form);
     }
 
     public boolean allFormsHaveBeenCollected() {
         return this.totalForms
-            .map(totalForms -> this.collectedForms.size() == totalForms)
+            .map(totalForms -> totalForms == this.collectedForms.size())
             .orElse(false);
     }
 }
