@@ -4,6 +4,7 @@ import de.soen.bot.botstate.BotState;
 import de.soen.bot.botstate.FinishedState;
 import de.soen.bot.botstate.PlanningState;
 import de.soen.bot.input.InputModels;
+import de.soen.bot.input.InputModels.RoundInput.ActionResult;
 import de.soen.bot.maze.Cell;
 import de.soen.bot.maze.Finish;
 import de.soen.bot.maze.Maze;
@@ -21,7 +22,9 @@ public class MazeBot {
 
             while (true) {
                 var input = InputModels.RoundInput.readRoundInput(in);
-                if (input.lastActionResult() == InputModels.RoundInput.ActionResult.Blocked) {
+
+                var lastActionResult = input.lastActionResult();
+                if (lastActionResult == ActionResult.Blocked || lastActionResult == ActionResult.Talking) {
                     bot.goBack();
                 }
                 var pos = bot.getCurrentPos();

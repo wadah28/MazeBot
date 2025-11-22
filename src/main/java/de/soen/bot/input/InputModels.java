@@ -52,6 +52,7 @@ public final class InputModels {
             Blocked,
             WrongOrder,
             NotYours,
+            Talking,
             Empty;
 
             public static ActionResult readActionResult(Scanner in) throws ParseException {
@@ -63,6 +64,7 @@ public final class InputModels {
                     case "NOK WRONGORDER" -> WrongOrder;
                     case "NOK NOTYOURS" -> NotYours;
                     case "NOK EMPTY" -> Empty;
+                    case "NOK TALKING" -> Talking;
                     default -> {
                         if (line.startsWith("OK ")) {
                             yield Ok;
