@@ -35,5 +35,6 @@ verify:
     paths:
       # html report of unit tests
       # Browse the latest artifact here:
+      #   https://git.fh-muenster.de/swa1/softwareentwurf-2025/PG1_2/bot/-/jobs/artifacts/main/browse/target/site/jacoco/?job=verify
       - target/site/jacoco/
     expire_in: 1 week
