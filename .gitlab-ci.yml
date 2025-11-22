@@ -1,0 +1,39 @@
+# Template:
+# https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Maven.gitlab-ci.yml
+
+image: maven:3.9.11-amazoncorretto-25-alpine
+
+variables:
+  # `showDateTime` will show the passed time in milliseconds. You need to specify `--batch-mode` to make this work.
+  MAVEN_OPTS: >-
+    -Dhttps.protocols=TLSv1.2
+    -Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository
+    -Dorg.slf4j.simpleLogger.showDateTime=true
+    -Djava.awt.headless=true
+
+  MAVEN_CLI_OPTS: >-
+    --batch-mode
+    --errors
+    --fail-at-end
+    --show-version
+    --no-transfer-progress
+    -DinstallAtEnd=true
+    -DdeployAtEnd=true
+
+cache:
+  paths:
+    - .m2/repository
+
+verify:
+  stage: test
+  script:
+    - 'mvn $MAVEN_CLI_OPTS verify'
+
+  artifacts:
+    expose_as: 'coverage'
+    name: "coverage reports"
+    paths:
+      # html report of unit tests
+      # Browse the latest artifact here:
+      - target/site/jacoco/
+    expire_in: 1 week
