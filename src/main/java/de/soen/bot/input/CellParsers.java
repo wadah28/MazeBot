@@ -1,4 +1,6 @@
-package de.soen.bot.maze;
+package de.soen.bot.input;
+
+import de.soen.bot.maze.Cell;
 
 import java.text.ParseException;
 import java.util.HashMap;
