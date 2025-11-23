@@ -2,7 +2,7 @@ package de.soen.bot.maze;
 
 import java.text.ParseException;
 
-public record Floor() implements Cell, CellParser {
+public record Floor() implements Cell{
 
     @Override public boolean canTraverse() { return true; }
 

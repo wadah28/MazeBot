@@ -1,11 +1,11 @@
 package de.soen.bot.maze;
 
 import de.soen.bot.maze.Cell;
-import de.soen.bot.maze.CellParser;
+
 
 import java.text.ParseException;
 
-public record Wall() implements Cell, CellParser {
+public record Wall() implements Cell{
     @Override public String keyword() { return "WALL"; }
 
     @Override public Cell parse(String[] tokens) throws ParseException {

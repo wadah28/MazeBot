@@ -2,7 +2,7 @@ package de.soen.bot.maze;
 
 import java.text.ParseException;
 
-public record Form(int playerId, int formId) implements Cell  , CellParser{
+public record Form(int playerId, int formId) implements Cell  {
 
     public Form() {
         this(0, 0); // für parser

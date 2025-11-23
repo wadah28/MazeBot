@@ -2,7 +2,7 @@ package de.soen.bot.maze;
 
 import java.text.ParseException;
 
-public record Finish(int playerId, int formCount) implements Cell ,CellParser {
+public record Finish(int playerId, int formCount) implements Cell {
     public Finish() {
         this(0, 0); // dummy Konstruktu für parser
     }
