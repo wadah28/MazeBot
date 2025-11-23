@@ -29,7 +29,7 @@ public class Maze {
                 this.cells[x][y] = empty;
     }
 
-    public void set(int x, int y, Cell cell) {
+    private void set(int x, int y, Cell cell) {
         this.cells[x][y] = cell;
     }
 
