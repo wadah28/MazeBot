@@ -50,9 +50,9 @@ public class Maze {
         for (int y = 0; y < this.height; y++) {
             for (int x = 0; x < this.width; x++) {
                 char cell = switch (this.cells[x][y]) {
-                    case Unknown() -> '?';
-                    case Floor() -> ' ';
-                    case Wall() -> '#';
+                    case Unknown unknown -> '?';
+                    case Floor floor -> ' ';
+                    case Wall wall -> '#';
                     case Finish finish -> Integer.toString(finish.playerId()).charAt(0);
                     case Form form -> (char)(((int) 'A') + (form.formId() - 1));
                 };

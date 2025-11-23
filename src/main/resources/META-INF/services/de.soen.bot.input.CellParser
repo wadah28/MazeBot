@@ -1,5 +1,4 @@
 de.soen.bot.input.cells.FloorCellParser
 de.soen.bot.input.cells.WallCellParser
-de.soen.bot.input.cells.UnknownCellParser
 de.soen.bot.input.cells.FormCellParser
 de.soen.bot.input.cells.FinishCellParser
