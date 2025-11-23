@@ -1,0 +1,5 @@
+de.soen.bot.maze.Floor
+de.soen.bot.maze.Wall
+de.soen.bot.maze.Unknown
+de.soen.bot.maze.Form
+de.soen.bot.maze.Finish
