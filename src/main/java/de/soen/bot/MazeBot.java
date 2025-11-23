@@ -3,7 +3,8 @@ package de.soen.bot;
 import de.soen.bot.botstate.BotState;
 import de.soen.bot.botstate.FinishedState;
 import de.soen.bot.botstate.PlanningState;
-import de.soen.bot.input.InputModels;
+import de.soen.bot.input.InputModels.InitialInput;
+import de.soen.bot.input.InputModels.RoundInput;
 import de.soen.bot.input.InputModels.RoundInput.ActionResult;
 import de.soen.bot.maze.Cell;
 import de.soen.bot.maze.Finish;
@@ -12,48 +13,61 @@ import java.text.ParseException;
 import java.util.Scanner;
 
 public class MazeBot {
+    Maze maze;
+    BotController botController;
+    BotState state;
+    CollectedForms forms;
+
+    public MazeBot(InitialInput init) {
+        maze = new Maze(init.mazeSizeX(), init.mazeSizeY());
+        botController = new StdoutBotController(System.out, maze, init.playerId(), init.initialPos());
+        forms = new CollectedForms();
+        state = new PlanningState(maze, botController, forms);
+    }
+
     public static void main(String[] args) {
         try (var in = new Scanner(System.in)) {
-            var init = InputModels.InitialInput.readInit(in);
-            var maze = new Maze(init.mazeSizeX(), init.mazeSizeY());
-            BotController bot = new StdoutBotController(System.out, maze, init.playerId(), init.initialPos());
-            var forms = new CollectedForms();
-            BotState state = new PlanningState(maze, bot, forms);
+            var init = InitialInput.readInit(in);
+            var bot = new MazeBot(init);
 
-            while (true) {
-                var input = InputModels.RoundInput.readRoundInput(in);
-
-                var lastActionResult = input.lastActionResult();
-                if (lastActionResult == ActionResult.Blocked || lastActionResult == ActionResult.Talking) {
-                    bot.goBack();
-                }
-                var pos = bot.getCurrentPos();
-
-                maze.set(pos, input.currentCell());
-                for (var dir : Direction.all) {
-                    var neighbour = maze.neighbourInDirection(pos, dir);
-                    maze.set(neighbour, input.neighbouringCell(dir));
-                }
-
-                for (Cell cell : new Cell[] { input.currentCell(), input.northCell(), input.southCell(), input.westCell(), input.eastCell() }) {
-                    if (cell instanceof Finish finish) {
-                        forms.setTotalForms(finish.formCount());
-                    }
-                }
-
-                System.err.println(input);
-                System.err.println(maze);
-
-                state = state.step(maze, bot, input);
-
-                System.err.println("Position of bot: " + bot.getCurrentPos());
-                System.err.println("BotState: " + state);
-
-                if (state instanceof FinishedState) break;
+            boolean finished = false;
+            while (!finished) {
+                var input = RoundInput.readRoundInput(in);
+                finished = bot.processRoundInput(input);
             }
 
         } catch (ParseException e) {
             e.printStackTrace();
         }
+    }
+
+    public boolean processRoundInput(RoundInput input) {
+        var lastActionResult = input.lastActionResult();
+        if (lastActionResult == ActionResult.Blocked || lastActionResult == ActionResult.Talking) {
+            botController.goBack();
+        }
+        var pos = botController.getCurrentPos();
+
+        maze.set(pos, input.currentCell());
+        for (var dir : Direction.all) {
+            var neighbour = maze.neighbourInDirection(pos, dir);
+            maze.set(neighbour, input.neighbouringCell(dir));
+        }
+
+        for (Cell cell : new Cell[] { input.currentCell(), input.northCell(), input.southCell(), input.westCell(), input.eastCell() }) {
+            if (cell instanceof Finish finish) {
+                forms.setTotalForms(finish.formCount());
+            }
+        }
+
+        System.err.println(input);
+        System.err.println(maze);
+
+        state = state.step(maze, botController, input);
+
+        System.err.println("Position of bot: " + botController.getCurrentPos());
+        System.err.println("BotState: " + state);
+
+        return state instanceof FinishedState;
     }
 }
