@@ -5,12 +5,6 @@ import java.text.ParseException;
 public record Floor() implements Cell{
 
     @Override public boolean canTraverse() { return true; }
-
-    @Override public String keyword() {
-        return "FLOOR";
-    }
-
-
     @Override public Cell parse(String[] tokens) throws ParseException {
         if (tokens.length != 1)
             throw new ParseException("FLOOR erwartet keine Parameter", 0);

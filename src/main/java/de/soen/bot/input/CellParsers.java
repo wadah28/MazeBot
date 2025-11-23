@@ -13,7 +13,7 @@ public final class CellParsers {
     static {
         ServiceLoader<Cell> loader = ServiceLoader.load(Cell.class);
         for (Cell parser : loader) {
-            String key = parser.keyword();
+            String key = parser.toString();
             if (REGISTRY.containsKey(key)) {
                 throw new IllegalStateException("Doppelter CellParser für Schlüsselwort: " + key);
             }

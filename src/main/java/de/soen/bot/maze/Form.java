@@ -10,7 +10,7 @@ public record Form(int playerId, int formId) implements Cell  {
     @Override public boolean canTraverse() { return true; }
 
     @Override
-    public String keyword() {
+    public String toString() {
         return "FORM";
     }
 
