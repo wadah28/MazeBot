@@ -40,8 +40,16 @@ public class CollectedFormsTests {
     @DisplayName("canCollectForm doesn't accept non-positive formIds")
     void canCollectDoesnAcceptNonPositiveForms() {
         final var forms = new CollectedForms();
-        assertThrows(IllegalArgumentException.class, () -> forms.addCollectedForm(0));
-        assertThrows(IllegalArgumentException.class, () -> forms.addCollectedForm(-123));
+
+        Throwable t =   assertThrows(IllegalArgumentException.class, () -> forms.addCollectedForm(0));
+        Throwable u = assertThrows(IllegalArgumentException.class, () -> forms.addCollectedForm(-123));
+        assertNotNull(t.getMessage());
+        assertNotNull(u.getMessage());
+        String msg1 = t.getMessage();
+        String msg2 = u.getMessage();
+        assertEquals("Form Ids must be greater than zero.",msg1);
+        assertEquals("Form Ids must be greater than zero.",msg2);
+
     }
 
     @Test
@@ -65,7 +73,12 @@ public class CollectedFormsTests {
 
         assertFalse(forms.formHasBeenCollected(1));
 
-        assertThrows(IllegalArgumentException.class, () -> forms.addCollectedForm(2));
+
+        Throwable t =  assertThrows(IllegalArgumentException.class, () -> forms.addCollectedForm(2));
+        assertNotNull(t.getMessage());
+        String msg = t.getMessage();
+        assertEquals("Cannot collect form " + 2 + ".",msg);
+
         assertFalse(forms.formHasBeenCollected(2));
 
         forms.addCollectedForm(1);
@@ -75,12 +88,18 @@ public class CollectedFormsTests {
         assertTrue(forms.formHasBeenCollected(2));
     }
 
+
     @Test
     void cannotCollectFormTwice() {
         final var forms = new CollectedForms();
 
         forms.addCollectedForm(1);
-        assertThrows(IllegalArgumentException.class, () -> forms.addCollectedForm(1));
+
+
+        Throwable t =  assertThrows(IllegalArgumentException.class, () -> forms.addCollectedForm(1));
+        assertNotNull(t.getMessage());
+        String msg = t.getMessage();
+        assertEquals("Cannot collect form " + 1 + ".",msg);
     }
 
     @Test
@@ -88,8 +107,13 @@ public class CollectedFormsTests {
         final var forms = new CollectedForms();
 
         forms.setTotalForms(2);
-        assertThrows(IllegalStateException.class, () -> forms.setTotalForms(3));
-        
+
+
+        Throwable t =  assertThrows(IllegalStateException.class, () -> forms.setTotalForms(3));
+        assertNotNull(t.getMessage());
+        String msg = t.getMessage();
+        assertEquals("The number of totalForms cannot change.",msg);
+
         forms.setTotalForms(2);
     }
 }
