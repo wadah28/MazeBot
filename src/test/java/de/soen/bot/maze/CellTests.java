@@ -9,17 +9,17 @@ import org.junit.jupiter.api.Test;
 public class CellTests {
     @Test
     public void wallToString() {
-        assertEquals("Wall", new Wall().toString());
+        assertEquals("WALL", new Wall().toString());
     }
 
     @Test
     public void floorToString() {
-        assertEquals("Floor", new Floor().toString());
+        assertEquals("FLOOR", new Floor().toString());
     }
 
     @Test
     public void unknownToString() {
-        assertEquals("Unknown", new Unknown().toString());
+        assertEquals("UNKNOWN", new Unknown().toString());
     }
 
     @Test

@@ -13,6 +13,6 @@ public record Wall() implements Cell{
     }
     @Override
     public String toString() {
-        return "Wall";
+        return "WALL";
     }
 }

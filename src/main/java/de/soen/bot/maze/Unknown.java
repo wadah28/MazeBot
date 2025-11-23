@@ -9,6 +9,6 @@ public record Unknown() implements Cell{
     }
     @Override
     public String toString() {
-        return "Unknown";
+        return "UNKNOWN";
     }
 }

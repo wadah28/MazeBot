@@ -12,6 +12,6 @@ public record Floor() implements Cell{
     }
     @Override
     public String toString() {
-        return "Floor";
+        return "FLOOR";
     }
 }
