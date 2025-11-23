@@ -101,6 +101,7 @@ public final class InputModels {
                     cellStatusWest
             );
         }
+
         public Cell neighbouringCell(Direction dir) {
             return switch (dir) {
                 case North -> northCell;

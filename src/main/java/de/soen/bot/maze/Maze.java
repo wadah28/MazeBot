@@ -74,15 +74,6 @@ public class Maze {
         }
     }
 
-    /**
-     * Test whether a position is within the bounds of the Maze.
-     * @param pos The position to test.
-     * @return true if the position is within the Maze.
-     */
-    public boolean isWithinMaze(Pos pos) {
-        return pos.x() >= 0 && pos.x() < width && pos.y() > 0 && pos.y() < height;
-    }
-
     /***
      * um negative werte zu verhindern wenn keine Wall am Kante der Labyrinth gibt springt er auf gleich x/y achse in umgekehrte Richtung
      * @param pos akteulle pos  oder eingegeben pos meistns getcurrentPos()
