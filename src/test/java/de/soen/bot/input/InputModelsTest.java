@@ -34,29 +34,29 @@ public class InputModelsTest {
         OK
         FORM 3 1
         FLOOR
-        FINISH 2 4
+        FINISH 2 4 !3
         WALL
-        UNKNOWN
+        FLOOR !
         """;
 
         var roundInput = InputModels.RoundInput.readRoundInput(new Scanner(input));
 
         assertEquals(new Form(3, 1), roundInput.currentCell());
         assertEquals(new Floor(), roundInput.northCell());
-        assertEquals(new Finish(2, 4), roundInput.eastCell());
+        assertEquals(new Finish(2, 4, new EnemyInfo.EnemyAtDistance(3)), roundInput.eastCell());
         assertEquals(new Wall(), roundInput.southCell());
-        assertEquals(new Unknown(), roundInput.westCell());
+        assertEquals(new Floor(new EnemyInfo.EnemyAtDistance(0)), roundInput.westCell());
     }
 
     @Test
     void readUnknownCellType() throws ParseException {
         var input = """
         OK
-        FORM 3 1
+        FORM 3 1 !
         FLOOR
         HOLE
         WALL
-        UNKNOWN
+        FLOOR
         """;
 
         assertThrows(ParseException.class, () -> InputModels.RoundInput.readRoundInput(new Scanner(input)));

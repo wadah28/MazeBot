@@ -1,14 +1,12 @@
 package de.soen.bot.maze;
 
-import de.soen.bot.maze.Cell;
-
-public record Unknown() implements Cell{
-
-    @Override public Cell parse(String[] tokens) {
-        return new Unknown();
+public record Unknown(EnemyInfo enemyInfo) implements Cell {
+    public Unknown() {
+        this(EnemyInfo.NoEnemy);
     }
+
     @Override
     public String toString() {
-        return "UNKNOWN";
+        return "Unknown";
     }
 }

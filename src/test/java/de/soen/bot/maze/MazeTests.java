@@ -141,7 +141,7 @@ public class MazeTests {
         assertEquals(0, paths.size());
     }
 
-    private Maze parseMaze(String board) {
+    public static Maze parseMaze(String board) {
         int height = (int)board.lines().filter(line -> !line.isBlank()).count();
         int width = board.lines().map(line -> line.stripTrailing().length()).max(Comparator.naturalOrder()).get();
 

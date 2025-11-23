@@ -11,12 +11,12 @@ import de.soen.bot.Direction;
 import de.soen.bot.Pos;
 
 public class FollowingPlan implements BotState {
-    private List<Pos> plan;
-    private List<Pos> history = new ArrayList<Pos>();
+    private ArrayList<Pos> plan;
+    private ArrayList<Pos> history = new ArrayList<Pos>();
     private BotState stateAfterPlan;
 
     public FollowingPlan(List<Pos> plan, BotState stateAfterPlan) {
-        this.plan = plan;
+        this.plan = new ArrayList<Pos>(plan);
         this.stateAfterPlan = stateAfterPlan;
     }
 
@@ -41,19 +41,24 @@ public class FollowingPlan implements BotState {
             return stateAfterPlan.step(maze, bot, input);
 
         var nextPos = getNextStep();
-
-        for (var direction : Direction.all) {
-            if (maze.neighbourInDirection(bot.getCurrentPos(), direction).equals(nextPos)) {
-                bot.go(direction);
-            }
-        }
-
+        goToNeighbour(maze, bot, nextPos);
+        
         if (plan.isEmpty()) {
             // The plan has been executed, switch to the next BotState.
             return stateAfterPlan;
         }
 
         return this;
+    }
+
+    private void goToNeighbour(Maze maze, BotController bot, Pos pos) {
+        for (var direction : Direction.all) {
+            if (maze.neighbourInDirection(bot.getCurrentPos(), direction).equals(pos)) {
+                bot.go(direction);
+                return;
+            }
+        }
+        throw new IllegalArgumentException("pos is not a neighbour of bot.getCurrentPos()");
     }
 
     @Override

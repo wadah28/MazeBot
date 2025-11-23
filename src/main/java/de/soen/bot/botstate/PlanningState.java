@@ -92,8 +92,8 @@ public record PlanningState(Maze maze, BotController bot, CollectedForms forms) 
 
                 // Weder a noch b führen direkt zum Ziel.
                 // Vergleiche sie stattdessen daran, ob sie zu dem als nächstes gebrauchten Form führen.
-                boolean aIsCollectableForm = a instanceof Form(int playerId, int formId) && playerId == bot.getPlayerId() && forms.canCollectForm(formId);
-                boolean bIsCollectableForm = b instanceof Form(int playerId, int formId) && playerId == bot.getPlayerId() && forms.canCollectForm(formId);
+                boolean aIsCollectableForm = a instanceof Form form && form.playerId() == bot.getPlayerId() && forms.canCollectForm(form.formId());
+                boolean bIsCollectableForm = b instanceof Form form && form.playerId() == bot.getPlayerId() && forms.canCollectForm(form.formId());
 
                 // a und b führen beide zum nächsten gebrauchten Form, sie sind gleich gut.
                 if (aIsCollectableForm && bIsCollectableForm) return 0;
@@ -132,17 +132,17 @@ public record PlanningState(Maze maze, BotController bot, CollectedForms forms) 
             }
 
             // Uninteresting:
-            case Unknown() -> {
+            case Unknown unknown -> {
                 yield false;
             }
-            case Wall() -> {
+            case Wall wall -> {
                 yield false;
             }
-            case Floor() -> {
+            case Floor floor -> {
                 yield false;
             }
-            case Form(int playerId, int formId) -> {
-                yield playerId == bot.getPlayerId() && forms.canCollectForm(formId);
+            case Form form -> {
+                yield form.playerId() == bot.getPlayerId() && forms.canCollectForm(form.formId());
             }
         };
     }
