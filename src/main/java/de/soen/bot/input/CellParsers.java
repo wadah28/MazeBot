@@ -9,11 +9,11 @@ import java.util.ServiceLoader;
 
 public final class CellParsers {
 
-    private static final Map<String, Cell> REGISTRY = new HashMap<>();
+    private static final Map<String, CellParser> REGISTRY = new HashMap<>();
     static {
-        ServiceLoader<Cell> loader = ServiceLoader.load(Cell.class);
-        for (Cell parser : loader) {
-            String key = parser.toString();
+        ServiceLoader<CellParser> loader = ServiceLoader.load(CellParser.class);
+        for (CellParser parser : loader) {
+            String key = parser.keyword();
             if (REGISTRY.containsKey(key)) {
                 throw new IllegalStateException("Doppelter CellParser für Schlüsselwort: " + key);
             }
@@ -30,7 +30,7 @@ public final class CellParsers {
         String[] tokens = trimmed.split("\\s+");
         String keyword = tokens[0];
 
-        Cell parser = REGISTRY.get(keyword);
+        CellParser parser = REGISTRY.get(keyword);
         if (parser == null) {
             throw new ParseException("Unbekannter Cell-Typ: " + keyword, 0);
         }
