@@ -52,7 +52,7 @@ public class InputModelsTest {
     void readUnknownCellType() throws ParseException {
         var input = """
         OK
-        FORM 3 1
+        FORM 3 1 !
         FLOOR
         HOLE
         WALL
