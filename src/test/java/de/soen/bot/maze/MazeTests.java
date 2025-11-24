@@ -77,7 +77,7 @@ public class MazeTests {
         ##########
         """);
 
-        var paths = maze.findPaths(0, new Pos(1, 1), pos -> maze.get(pos) instanceof Finish);
+        var paths = maze.findPaths(new Pos(1, 1), pos -> maze.get(pos) instanceof Finish, pos -> false);
 
         assertEquals(1, paths.size());
 
@@ -95,7 +95,7 @@ public class MazeTests {
         ##########
         """);
 
-        var paths = maze.findPaths(0, new Pos(1, 1), pos -> maze.get(pos) instanceof Finish);
+        var paths = maze.findPaths(new Pos(1, 1), pos -> maze.get(pos) instanceof Finish, pos -> false);
 
         assertEquals(1, paths.size());
 
@@ -113,7 +113,7 @@ public class MazeTests {
         ############
         """);
 
-        var paths = maze.findPaths(0, new Pos(1, 1), pos -> maze.get(pos) instanceof Finish);
+        var paths = maze.findPaths(new Pos(1, 1), pos -> maze.get(pos) instanceof Finish, pos -> false);
 
         assertEquals(1, paths.size());
 
@@ -137,7 +137,7 @@ public class MazeTests {
         ############
         """);
 
-        var paths = maze.findPaths(0, new Pos(1, 1), pos -> maze.get(pos) instanceof Finish);
+        var paths = maze.findPaths(new Pos(1, 1), pos -> maze.get(pos) instanceof Finish, pos -> false);
         assertEquals(0, paths.size());
     }
 

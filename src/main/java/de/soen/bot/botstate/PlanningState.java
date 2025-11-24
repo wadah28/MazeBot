@@ -8,6 +8,7 @@ import de.soen.bot.CollectedForms;
 import de.soen.bot.Direction;
 import de.soen.bot.Pos;
 import de.soen.bot.input.InputModels;
+import de.soen.bot.input.InputModels.RoundInput;
 import de.soen.bot.maze.Cell;
 import de.soen.bot.maze.Finish;
 import de.soen.bot.maze.Floor;
@@ -24,7 +25,7 @@ public record PlanningState(Maze maze, BotController bot, CollectedForms forms) 
     }
 
     @Override
-    public BotState step(Maze maze, BotController bot, InputModels.RoundInput input) {
+    public BotState step(Maze maze, BotController bot, RoundInput input) {
 
         if (input.currentCell() instanceof Form form
                 && form.playerId() == bot.getPlayerId()
@@ -44,7 +45,11 @@ public record PlanningState(Maze maze, BotController bot, CollectedForms forms) 
         }
 
 
-        List<Maze.Path> allPaths = maze.findPaths(bot.getPlayerId(), bot.getCurrentPos(), this::isCellInteresting);
+        List<Maze.Path> allPaths = maze.findPaths(
+            bot.getCurrentPos(),
+            this::isCellInteresting,
+            pos -> shouldAvoidCell(pos, input)
+        );
 
         if (!allPaths.isEmpty()) {
             var bestPath = chooseBestPath(allPaths);
@@ -153,6 +158,47 @@ public record PlanningState(Maze maze, BotController bot, CollectedForms forms) 
             if (maze.get(neighbour) instanceof Unknown)
                 return true;
         }
+        return false;
+    }
+
+    private boolean shouldAvoidCell(Pos pos, RoundInput input) {
+        var botPos = bot.getCurrentPos();
+
+        if (botPos.x() != pos.x() && botPos.y() != pos.y()) {
+            // The bot and this pos are not in the same row or column.
+            return false;
+        }
+
+        if (botPos.x() == pos.x()) {
+            // The bot is in the same column as `pos`.
+
+            if (botPos.y() > pos.y() && input.northCell().enemyInfo().hasEnemy()) {
+                // The bot is south of `pos` and there is an enemy to the north.
+                // Avoid going north!
+                return true;
+            }
+            if (botPos.y() < pos.y() && input.southCell().enemyInfo().hasEnemy()) {
+                // The bot is north of `pos` and there is an enemy to the south.
+                // Avoid going south!
+                return true;
+            }
+        }
+
+        if (botPos.y() == pos.y()) {
+            // The bot is in the same row as `pos`.
+
+            if (botPos.x() > pos.x() && input.westCell().enemyInfo().hasEnemy()) {
+                // The bot is east of `pos` and there is an enemy to the west.
+                // Avoid going west!
+                return true;
+            }
+            if (botPos.x() < pos.x() && input.eastCell().enemyInfo().hasEnemy()) {
+                // The bot is west of `pos` and there is an enemy to the east.
+                // Avoid going east!
+                return true;
+            }
+        }
+
         return false;
     }
 }

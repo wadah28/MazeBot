@@ -8,6 +8,7 @@ import java.util.PriorityQueue;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 import java.util.Arrays;
+import java.util.Set;
 
 import de.soen.bot.Direction;
 import de.soen.bot.Pos;
@@ -122,7 +123,7 @@ public class Maze {
      * @param src The position from which to calculate shortest paths to all other points.
      * @return A map of predecessors. For every position, this map contains the previous position along the path from `src`.
      */
-    private HashMap<Pos, Pos> findShortestDistance(Pos src) {
+    private HashMap<Pos, Pos> findShortestDistance(Pos src, Set<Pos> positionsToAvoid) {
         // Avoid recalculating the distance to a position, by marking it as `visited`.
         HashSet<Pos> visited = new HashSet<>();
 
@@ -179,11 +180,10 @@ public class Maze {
                 // that have not yet been visited.
                 .filter(neighbour -> !visited.contains(neighbour))
                 .forEach(neighbour -> {
-                    // All movements between cells in the maze take a single turn.
-                    final int DISTANCE_BETWEEN_CELLS = 1;
+                    int distance = positionsToAvoid.contains(neighbour) ? 5 : 1;
                     
                     // The distance to this neighbour if we came from here (item.pos), as opposed to from somewhere else.
-                    int alternativeDistance = distanceToHere + DISTANCE_BETWEEN_CELLS;
+                    int alternativeDistance = distanceToHere + distance;
 
                     // The currently known shortest distance to this neighbour.
                     int neighbourDistance = distances.getOrDefault(neighbour, Integer.MAX_VALUE);
@@ -230,27 +230,33 @@ public class Maze {
     }
 
     /**
-     * Find all paths to the Finish cell of `player` or an Unknown cell.
+     * Find all paths to the cells which are interesting.
      * 
-     * @param player Whose finish to look for.
-     * @param pos    The current position of the bot to start searching from.
+     * @param pos The current position of the bot to start searching from.
      * @return All solutions (paths) found.
      */
-    public List<Path> findPaths(int player, Pos pos, Predicate<Pos> isInteresting) {
-        var predecessors = findShortestDistance(pos);
-
-        var paths = new ArrayList<Path>();
-
+    public List<Path> findPaths(Pos pos, Predicate<Pos> isInteresting, Predicate<Pos> shouldAvoid) {
         // Gather a set of interesting points, which are worth mapping a path to.
         HashSet<Pos> interesting = new HashSet<>();
+
+        // Gather a set of points to avoid, stepping onto these is considered more costly.
+        HashSet<Pos> positionsToAvoid = new HashSet<>();
+
         for (int x = 0; x < width; x++) {
             for (int y = 0; y < height; y++) {
                 var p = new Pos(x, y);
                 if (isInteresting.test(p)) {
                     interesting.add(p);
                 }
+                if (shouldAvoid.test(p)) {
+                    positionsToAvoid.add(p);
+                }
             }
         }
+
+        var predecessors = findShortestDistance(pos, positionsToAvoid);
+
+        var paths = new ArrayList<Path>();
 
         for (var interestingPoint : interesting) {
             // Find the shortest path to this point of interest.

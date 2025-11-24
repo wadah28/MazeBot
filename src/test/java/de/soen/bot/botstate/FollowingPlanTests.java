@@ -16,7 +16,7 @@ import de.soen.bot.maze.Floor;
 import de.soen.bot.maze.Maze;
 
 public class FollowingPlanTests {
-    private Maze maze = new Maze(3, 3);;
+    private Maze maze = new Maze(3, 3);
 
     @Test
     void followingEmptyPlanTransitionsToNextState() {

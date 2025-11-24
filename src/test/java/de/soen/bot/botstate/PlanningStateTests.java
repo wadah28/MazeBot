@@ -23,6 +23,7 @@ import de.soen.bot.maze.Form;
 import de.soen.bot.maze.Maze;
 import de.soen.bot.maze.MazeTests;
 import de.soen.bot.maze.Wall;
+import de.soen.bot.maze.EnemyInfo;
 
 public class PlanningStateTests {
     Maze maze;
@@ -209,5 +210,37 @@ public class PlanningStateTests {
         roundInput = new InputModels.RoundInput(ActionResult.Ok, new Floor(), new Floor(), new Floor(), new Wall(), new Wall());
         assertInstanceOf(FollowingPlan.class, state = state.step(maze, bot, roundInput));
         assertEquals("go south\ngo south\ngo south\ngo east\n", output.toString(StandardCharsets.UTF_8));
+    }
+
+
+    @Test
+    void takeLongerPathToAvoidEnemy() {
+        maze = MazeTests.parseMaze("""
+        ######
+        #   0# 
+        # ## #
+        # #  #
+        #    #
+        ######
+        """);
+        forms.setTotalForms(0);
+        bot = new StdoutBotController(output, maze, 0, new Pos(1, 1));
+
+
+        BotState state = new PlanningState(maze, bot, forms);
+
+        var roundInput = new InputModels.RoundInput(ActionResult.Ok,
+            new Floor(), // currentCell
+            new Wall(), // northCell
+            new Floor(new EnemyInfo.EnemyAtDistance(2)), // eastCell
+            new Floor(), // southCell
+            new Wall() // westCell
+        );
+        assertInstanceOf(FollowingPlan.class, state = state.step(maze, bot, roundInput));
+        assertEquals("go south\n", output.toString(StandardCharsets.UTF_8));
+
+        roundInput = new InputModels.RoundInput(ActionResult.Ok, new Floor(), new Wall(), new Wall(), new Floor(), new Wall());
+        assertInstanceOf(FollowingPlan.class, state = state.step(maze, bot, roundInput));
+        assertEquals("go south\ngo south\n", output.toString(StandardCharsets.UTF_8));
     }
 }
