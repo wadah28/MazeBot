@@ -12,6 +12,7 @@ public class StdoutBotController implements BotController {
     private final int playerId;
     private Pos pos;
     private final ArrayList<Pos> path = new ArrayList<>();
+    private boolean lastActionWasGo = false;
 
     public StdoutBotController(OutputStream stdout, Maze maze, int playerId, Pos pos) {
         this.out = new PrintStream(stdout);
@@ -19,7 +20,6 @@ public class StdoutBotController implements BotController {
         this.playerId = playerId;
         this.pos = pos;
     }
-
 
     public void go(Direction dir) {
         var dirName = switch (dir) {
@@ -29,20 +29,25 @@ public class StdoutBotController implements BotController {
             case West  -> "west";
         };
         out.println("go " + dirName);
+        lastActionWasGo = true;
         this.path.add(this.pos);
         this.pos = this.maze.neighbourInDirection(this.pos, dir);
     }
 
     public void goBack() {
+        if (!lastActionWasGo) return;
         this.pos = this.path.removeLast();
+        lastActionWasGo = false;
     }
 
     public void finish() {
         out.println("finish");
+        lastActionWasGo = false;
     }
 
     public void takeForm(int formId) {
         out.println("take");
+        lastActionWasGo = false;
     }
 
     public Pos getCurrentPos() {

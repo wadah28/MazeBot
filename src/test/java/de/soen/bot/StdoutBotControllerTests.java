@@ -92,8 +92,6 @@ public class StdoutBotControllerTests {
         assertEquals(new Pos(2, 0), bot.getCurrentPos());
         bot.goBack();
         assertEquals(new Pos(1, 0), bot.getCurrentPos());
-        bot.goBack();
-        assertEquals(new Pos(0, 0), bot.getCurrentPos());
     }
 
     @Test
