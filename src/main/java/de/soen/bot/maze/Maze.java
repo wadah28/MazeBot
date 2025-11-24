@@ -121,6 +121,7 @@ public class Maze {
      * See: "https://en.wikipedia.org/wiki/Dijkstra's_algorithm#Pseudocode"
      * 
      * @param src The position from which to calculate shortest paths to all other points.
+     * @param positionsToAvoid A set of positions which should be avoided. A path through these positions is considered more costly/longer.
      * @return A map of predecessors. For every position, this map contains the previous position along the path from `src`.
      */
     private HashMap<Pos, Pos> findShortestDistance(Pos src, Set<Pos> positionsToAvoid) {
@@ -180,7 +181,7 @@ public class Maze {
                 // that have not yet been visited.
                 .filter(neighbour -> !visited.contains(neighbour))
                 .forEach(neighbour -> {
-                    int distance = positionsToAvoid.contains(neighbour) ? 5 : 1;
+                    int distance = positionsToAvoid.contains(neighbour) ? 10 : 1;
                     
                     // The distance to this neighbour if we came from here (item.pos), as opposed to from somewhere else.
                     int alternativeDistance = distanceToHere + distance;
@@ -233,6 +234,7 @@ public class Maze {
      * Find all paths to the cells which are interesting.
      * 
      * @param pos The current position of the bot to start searching from.
+     * @param shouldAvoid A predicate, whether a particular position should be avoided.
      * @return All solutions (paths) found.
      */
     public List<Path> findPaths(Pos pos, Predicate<Pos> isInteresting, Predicate<Pos> shouldAvoid) {
