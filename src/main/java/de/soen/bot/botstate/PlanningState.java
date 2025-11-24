@@ -52,7 +52,7 @@ public record PlanningState(Maze maze, BotController bot, CollectedForms forms) 
         );
 
         if (!allPaths.isEmpty()) {
-            var bestPath = chooseBestPath(allPaths);
+            var bestPath = chooseBestPath(allPaths, input);
 
             assert(!bestPath.isEmpty()); //darf nicht passieren
 
@@ -77,7 +77,7 @@ public record PlanningState(Maze maze, BotController bot, CollectedForms forms) 
      * - Wenn alle Formen da:
      *   - nimmt den kürzesten Pfad zum eigenen Finish
      */
-    private Maze.Path chooseBestPath(List<Maze.Path> paths) {
+    private Maze.Path chooseBestPath(List<Maze.Path> paths, RoundInput roundInput) {
 
         // Dieser Comparator vergleicht Pfade anhand ihrer Endpunkte.
         Comparator<Cell> cellComparator = new Comparator<Cell>() {
@@ -117,12 +117,20 @@ public record PlanningState(Maze maze, BotController bot, CollectedForms forms) 
         Comparator<Maze.Path> pathComparator = Comparator
             // Vergleiche die Pfade nach den Cells an ihren Endpunkten.
             .comparing((Maze.Path path) -> path.endCell(), cellComparator)
-
+            .thenComparing(Comparator.comparingInt(path -> pathCost(path, roundInput)))
             // Falls zwei Pfade gleich gute Endpunkte haben, wähle den kürzeren Pfad.
             .thenComparing(Comparator.comparingInt(path -> path.size()));
 
         // Wähle den besten plan, mit Hilfe des Comparators.
         return Collections.min(paths, pathComparator);
+    }
+
+    private int pathCost(Maze.Path path, RoundInput roundInput) {
+        int cost = 0;
+        for (var p : path) {
+            cost += shouldAvoidCell(p, roundInput) ? 50 : 1;
+        }
+        return cost;
     }
 
     private boolean isCellInteresting(Pos pos) {

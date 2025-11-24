@@ -243,4 +243,28 @@ public class PlanningStateTests {
         assertInstanceOf(FollowingPlan.class, state = state.step(maze, bot, roundInput));
         assertEquals("go south\ngo south\n", output.toString(StandardCharsets.UTF_8));
     }
+
+
+    @Test
+    void takeLongerPathToAvoidEnemyEvenWhenNextToUnknown() {
+        maze = MazeTests.parseMaze("""
+        ????#?? #
+        ??    ? #
+        ??# ### #
+        #########
+        """);
+        bot = new StdoutBotController(output, maze, 0, new Pos(3, 1));
+
+        BotState state = new PlanningState(maze, bot, forms);
+
+        var roundInput = new InputModels.RoundInput(ActionResult.Ok,
+            new Floor(), // currentCell
+            new Wall(), // northCell
+            new Floor(), // eastCell
+            new Wall(), // southCell
+            new Floor(new EnemyInfo.EnemyAtDistance(1)) // westCell
+        );
+        state = state.step(maze, bot, roundInput);
+        assertEquals("go east\n", output.toString(StandardCharsets.UTF_8));
+    }
 }
