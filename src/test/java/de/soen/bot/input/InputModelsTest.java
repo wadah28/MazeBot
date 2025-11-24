@@ -67,7 +67,7 @@ public class InputModelsTest {
         assertEquals(ActionResult.Ok, ActionResult.readActionResult(new Scanner("OK")));
         assertEquals(ActionResult.Ok, ActionResult.readActionResult(new Scanner("OK NORTH")));
         assertEquals(ActionResult.Ok, ActionResult.readActionResult(new Scanner("OK 10 20")));
-        assertEquals(ActionResult.Ok, ActionResult.readActionResult(new Scanner("OK FORM")));
+        assertEquals(ActionResult.OkForm, ActionResult.readActionResult(new Scanner("OK FORM")));
 
         assertEquals(ActionResult.Blocked, ActionResult.readActionResult(new Scanner("NOK BLOCKED")));
         assertEquals(ActionResult.NotYours, ActionResult.readActionResult(new Scanner("NOK NOTYOURS")));

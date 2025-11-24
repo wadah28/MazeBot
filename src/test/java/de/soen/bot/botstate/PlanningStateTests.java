@@ -46,6 +46,10 @@ public class PlanningStateTests {
         var roundInput = new InputModels.RoundInput(ActionResult.Ok, new Form(0, 1), new Floor(), new Floor(), new Floor(), new Floor());
         
         assertEquals(state, state.step(maze, bot, roundInput));
+
+        forms.commitForms();
+        roundInput = new InputModels.RoundInput(ActionResult.OkForm, new Floor(), new Floor(), new Floor(), new Floor(), new Floor());
+        state.step(maze, bot, roundInput);
         
         assertTrue(forms.formHasBeenCollected(1));
         assertEquals("take\n", output.toString(StandardCharsets.UTF_8));

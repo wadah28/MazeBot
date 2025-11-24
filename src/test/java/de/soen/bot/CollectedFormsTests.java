@@ -15,12 +15,15 @@ public class CollectedFormsTests {
         assertFalse(forms.allFormsHaveBeenCollected());
 
         forms.addCollectedForm(1);
+        forms.commitForms();
         assertFalse(forms.allFormsHaveBeenCollected());
 
         forms.setTotalForms(2);
+        forms.commitForms();
         assertFalse(forms.allFormsHaveBeenCollected());
         
         forms.addCollectedForm(2);
+        forms.commitForms();
         assertTrue(forms.allFormsHaveBeenCollected());
     }
 
@@ -30,9 +33,11 @@ public class CollectedFormsTests {
         final var forms = new CollectedForms();
 
         forms.addCollectedForm(1);
+        forms.commitForms();
         assertFalse(forms.canCollectForm(3));
 
         forms.addCollectedForm(2);
+        forms.commitForms();
         assertTrue(forms.canCollectForm(3));
     }
 
@@ -62,7 +67,9 @@ public class CollectedFormsTests {
         assertFalse(forms.allFormsHaveBeenCollected());
 
         forms.addCollectedForm(1);
+        forms.commitForms();
         forms.addCollectedForm(2);
+        forms.commitForms();
         
         assertTrue(forms.allFormsHaveBeenCollected());
     }
@@ -82,9 +89,11 @@ public class CollectedFormsTests {
         assertFalse(forms.formHasBeenCollected(2));
 
         forms.addCollectedForm(1);
+        forms.commitForms();
         assertTrue(forms.formHasBeenCollected(1));
 
         forms.addCollectedForm(2);
+        forms.commitForms();
         assertTrue(forms.formHasBeenCollected(2));
     }
 
@@ -94,7 +103,7 @@ public class CollectedFormsTests {
         final var forms = new CollectedForms();
 
         forms.addCollectedForm(1);
-
+        forms.commitForms();
 
         Throwable t =  assertThrows(IllegalArgumentException.class, () -> forms.addCollectedForm(1));
         assertNotNull(t.getMessage());

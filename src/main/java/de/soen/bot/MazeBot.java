@@ -43,9 +43,15 @@ public class MazeBot {
 
     public boolean processRoundInput(RoundInput input) {
         var lastActionResult = input.lastActionResult();
+
+        if (input.lastActionResult() == RoundInput.ActionResult.OkForm) {
+            forms.commitForms();
+        }
+        
         if (lastActionResult == ActionResult.Blocked || lastActionResult == ActionResult.Talking) {
             botController.goBack();
         }
+
         var pos = botController.getCurrentPos();
 
         maze.set(pos, input.currentCell());

@@ -49,6 +49,7 @@ public final class InputModels {
 
         public enum ActionResult {
             Ok,
+            OkForm,
             Blocked,
             WrongOrder,
             NotYours,
@@ -59,7 +60,7 @@ public final class InputModels {
                 String line = in.nextLine();
                 return switch (line) {
                     case "OK" -> Ok;
-                    case "OK FORM" -> Ok;
+                    case "OK FORM" -> OkForm;
                     case "NOK BLOCKED" -> Blocked;
                     case "NOK WRONGORDER" -> WrongOrder;
                     case "NOK NOTYOURS" -> NotYours;
