@@ -1,1 +1,30 @@
-{"leagueLevel":2,"mazeId":"08_Amtsstube","fogOfWar":true,"sheetsPerPlayer":2,"randomAgentsPositions":true,"maxTurns":2000,"agents":[{"nickname":"BestBot","filename":"Bot.jar","active":true},{"nickname":"BestBot2","filename":"Bot.jar","active":false},{"nickname":"BestBot3","filename":"Bot.jar","active":false},{"nickname":"BestBot4","filename":"Bot.jar","active":false}]}
+{
+    "leagueLevel": 2,
+    "mazeId": "08_Amtsstube",
+    "fogOfWar": true,
+    "sheetsPerPlayer": 2,
+    "randomAgentsPositions": true,
+    "maxTurns": 2000,
+    "agents": [
+        {
+            "nickname": "BestBot",
+            "filename": "Bot.jar",
+            "active": true
+        },
+        {
+            "nickname": "BestBot2",
+            "filename": "Bot.jar",
+            "active": true
+        },
+        {
+            "nickname": "Player",
+            "filename": "Player.jar",
+            "active": true
+        },
+        {
+            "nickname": "Schlafwandler",
+            "filename": "Schlafwandler.jar",
+            "active": true
+        }
+    ]
+}
