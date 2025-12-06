@@ -80,4 +80,24 @@ public class CellParserInterfaceTest {
         //Cell cell = cellParser.parse(new String[]{"WALL"});
         assertEquals(ex.getMessage(),"Kein FORM");
     }
+    @Test
+    public void testWALLParseKeyword() throws ParseException {
+        cellParser = new WallCellParser();
+        assertEquals("WALL" ,  cellParser.keyword());
+    }
+    @Test
+    public void testFLOORParseKeyword() throws ParseException {
+        cellParser = new FloorCellParser();
+        assertEquals("FLOOR" ,  cellParser.keyword());
+    }
+    @Test
+    public void testFINISHParseKeyword() throws ParseException {
+        cellParser = new FinishCellParser();
+        assertEquals("FINISH" ,  cellParser.keyword());
+    }
+    @Test
+    public void testFORMParseKeyword() throws ParseException {
+        cellParser = new FormCellParser();
+        assertEquals("FORM" ,  cellParser.keyword());
+    }
 }
