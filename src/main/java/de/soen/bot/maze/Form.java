@@ -25,4 +25,9 @@ public final class Form extends WalkableCell implements Cell {
     public int formId() {
         return formId;
     }
+    @Override
+    public String toString() {
+        return "Form[playerId=" + playerId + ", formId=" + formId + "]";
+    }
+
 }
