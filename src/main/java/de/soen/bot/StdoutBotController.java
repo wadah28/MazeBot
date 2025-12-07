@@ -57,4 +57,16 @@ public class StdoutBotController implements BotController {
     public int getPlayerId() {
         return this.playerId;
     }
+
+    @Override
+    public void kick(Direction dir) {
+        var dirName = switch (dir) {
+            case East  -> "east";
+            case North -> "north";
+            case South -> "south";
+            case West  -> "west";
+        };
+        out.println("kick " + dirName);
+    }
+
 }
