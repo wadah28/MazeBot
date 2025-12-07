@@ -1,0 +1,176 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+' === Interfaces / Basis-Typen ===
+interface BotController
+interface BotState
+interface ActionRule
+
+class MazeBot
+class CollectedForms
+class Pos
+enum Direction
+
+class StdoutBotController {
+  - out : PrintStream
+  - maze : Maze
+  - playerId : int
+  - pos : Pos
+  - path : ArrayList<Pos>
+  - lastActionWasGo : boolean
+  + go(dir : Direction)
+  + goBack()
+  + finish()
+  + takeForm(formId : int)
+  + kick(dir : Direction)
+  + getCurrentPos() : Pos
+  + getPlayerId() : int
+}
+
+' === BotStates ===
+class PlanningState <<state>> {
+  - maze : Maze
+  - bot : BotController
+  - forms : CollectedForms
+  - rules : List<ActionRule>
+  + step(maze, bot, input) : BotState
+  ..Heuristics..
+  + isCellInteresting(pos : Pos) : boolean
+  + shouldAvoidCell(pos : Pos, input) : boolean
+  + chooseBestPath(paths, input) : Maze.Path
+}
+
+class FollowingPlan <<state>> {
+  - plan : ArrayList<Pos>
+  - history : ArrayList<Pos>
+  - stateAfterPlan : BotState
+  + step(maze, bot, input) : BotState
+}
+
+class FinishedState <<state>> {
+  + step(maze, bot, input) : BotState
+}
+
+' === Rules ===
+class KickRule <<rule>> {
+  + apply(maze, bot, forms, input, currentState) : BotState
+}
+
+class CollectOwnFormRule <<rule>> {
+  + apply(maze, bot, forms, input, currentState) : BotState
+}
+
+class FinishRule <<rule>> {
+  + apply(maze, bot, forms, input, currentState) : BotState
+}
+
+class PathPlanningRule <<rule>> {
+  + apply(maze, bot, forms, input, currentState) : BotState
+}
+
+' === Maze & Cells ===
+class Maze {
+  - cells : Cell[][]
+  - width : int
+  - height : int
+  + neighbourInDirection(pos : Pos, dir : Direction) : Pos
+  + findPaths(pos : Pos, isInteresting, shouldAvoid) : List<Path>
+  + getWidth() : int
+  + getHeight() : int
+}
+
+class "Maze.Path" as MazePath {
+}
+
+abstract class Cell
+abstract class WalkableCell
+class Floor
+class Form {
+  + playerId() : int
+  + formId() : int
+}
+class Finish {
+  + playerId() : int
+  + formCount() : int
+}
+class Wall
+class Unknown
+
+' === Input models ===
+class "InputModels.InitialInput" as InitialInput {
+  + mazeSizeX() : int
+  + mazeSizeY() : int
+  + level() : int
+  + playerId() : int
+  + initialPos() : Pos
+}
+
+class "InputModels.RoundInput" as RoundInput {
+  + lastActionResult() : ActionResult
+  + currentCell() : Cell
+  + northCell() : Cell
+  + eastCell() : Cell
+  + southCell() : Cell
+  + westCell() : Cell
+}
+
+enum "RoundInput.ActionResult" as ActionResult
+
+' === Beziehungen ===
+
+MazeBot --> Maze
+MazeBot --> BotController
+MazeBot --> CollectedForms
+MazeBot o--> BotState
+MazeBot ..> InitialInput
+MazeBot ..> RoundInput
+MazeBot ..> ActionResult
+
+BotController <|.. StdoutBotController
+
+BotState <|.. PlanningState
+BotState <|.. FollowingPlan
+BotState <|.. FinishedState
+
+ActionRule <|.. KickRule
+ActionRule <|.. CollectOwnFormRule
+ActionRule <|.. FinishRule
+ActionRule <|.. PathPlanningRule
+
+PlanningState --> Maze
+PlanningState --> BotController
+PlanningState --> CollectedForms
+PlanningState --> "0..*" ActionRule
+
+FollowingPlan --> "1" BotState : stateAfterPlan
+
+Maze *-- Cell
+Cell <|-- WalkableCell
+WalkableCell <|-- Floor
+WalkableCell <|-- Form
+WalkableCell <|-- Finish
+Cell <|-- Wall
+Cell <|-- Unknown
+
+CollectedForms "1" o-- "0..*" Form
+
+' === Muster-Notizen ===
+note top of ActionRule
+Strategy + Chain of Responsibility:
+Liste von Regeln, die nacheinander
+aufgerufen werden.
+end note
+
+note top of Maze
+Flyweight:
+eine Unknown-Instanz wird im
+ganzen Grid wiederverwendet.
+end note
+
+note right of MazeBot
+Facade:
+Einfacher Einstiegspunkt vor
+dem ganzen Bot-System.
+end note
+
+@enduml
