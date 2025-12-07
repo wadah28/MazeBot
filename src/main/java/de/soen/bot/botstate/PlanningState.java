@@ -17,54 +17,29 @@ import de.soen.bot.maze.Unknown;
 import de.soen.bot.maze.WalkableCell;
 import de.soen.bot.maze.Wall;
 
-public record PlanningState(Maze maze, BotController bot, CollectedForms forms) implements BotState {
+public record PlanningState(Maze maze, BotController bot, CollectedForms forms , List<ActionRule> rules) implements BotState {
 
-    @Override
-    public final String toString() {
-        return this.getClass().getSimpleName();
-    }
 
     @Override
     public BotState step(Maze maze, BotController bot, RoundInput input) {
 
-        if (input.currentCell() instanceof Form form
-                && form.playerId() == bot.getPlayerId()
-                && forms.canCollectForm(form.formId())) {
-
-            bot.takeForm(form.formId());
-            forms.addCollectedForm(form.formId());
-
-            return this;
-        }
-
-        if (input.currentCell() instanceof Finish finish && finish.playerId() == bot.getPlayerId()) {
-            if (forms.allFormsHaveBeenCollected()) {
-                bot.finish();
-                return new FinishedState();
+        for (var rule : rules) {
+            BotState next = rule.apply(maze, bot, forms, input, this);
+            if (next != null) {
+                return next;
             }
-        }
-
-
-        List<Maze.Path> allPaths = maze.findPaths(
-            bot.getCurrentPos(),
-            this::isCellInteresting,
-            pos -> shouldAvoidCell(pos, input)
-        );
-
-        if (!allPaths.isEmpty()) {
-            var bestPath = chooseBestPath(allPaths, input);
-
-            assert(!bestPath.isEmpty()); //darf nicht passieren
-
-            // follow the plan.
-            return new FollowingPlan(bestPath, this).step(maze, bot, input);
         }
 
         System.err.println("Failed to make progress.");
         return new FinishedState();
     }
+    @Override
+    public final String toString() {
+        return this.getClass().getSimpleName();
+    }
 
-    private boolean finishIsUsable(Finish finish) {
+
+    boolean finishIsUsable(Finish finish) {
         return finish.playerId() == bot.getPlayerId() && forms.allFormsHaveBeenCollected();
     }
 
@@ -77,7 +52,7 @@ public record PlanningState(Maze maze, BotController bot, CollectedForms forms) 
      * - Wenn alle Formen da:
      *   - nimmt den kürzesten Pfad zum eigenen Finish
      */
-    private Maze.Path chooseBestPath(List<Maze.Path> paths, RoundInput roundInput) {
+     Maze.Path chooseBestPath(List<Maze.Path> paths, RoundInput roundInput) {
 
         // Dieser Comparator vergleicht Pfade anhand ihrer Endpunkte.
         Comparator<Cell> cellComparator = new Comparator<Cell>() {
@@ -125,7 +100,7 @@ public record PlanningState(Maze maze, BotController bot, CollectedForms forms) 
         return Collections.min(paths, pathComparator);
     }
 
-    private int pathCost(Maze.Path path, RoundInput roundInput) {
+     int pathCost(Maze.Path path, RoundInput roundInput) {
         int cost = 0;
         for (var p : path) {
             cost += shouldAvoidCell(p, roundInput) ? 50 : 1;
@@ -133,7 +108,7 @@ public record PlanningState(Maze maze, BotController bot, CollectedForms forms) 
         return cost;
     }
 
-    private boolean isCellInteresting(Pos pos) {
+     boolean isCellInteresting(Pos pos) {
         // Any known cell which is next to an Unknown cell, is interesting.
         if (!(maze.get(pos) instanceof Unknown) && isNextToUnknownCell(pos)) return true;
 
@@ -162,7 +137,7 @@ public record PlanningState(Maze maze, BotController bot, CollectedForms forms) 
         };
     }
 
-    private boolean isNextToUnknownCell(Pos pos) {
+     boolean isNextToUnknownCell(Pos pos) {
         for (var dir : Direction.all) {
             var neighbour = maze.neighbourInDirection(pos, dir);
             if (maze.get(neighbour) instanceof Unknown)
@@ -171,7 +146,7 @@ public record PlanningState(Maze maze, BotController bot, CollectedForms forms) 
         return false;
     }
 
-    private boolean shouldAvoidCell(Pos pos, RoundInput input) {
+     boolean shouldAvoidCell(Pos pos, RoundInput input) {
         var botPos = bot.getCurrentPos();
 
         if (botPos.x() != pos.x() && botPos.y() != pos.y()) {
