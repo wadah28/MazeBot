@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -30,7 +31,8 @@ public class PlanningStateTests {
     ByteArrayOutputStream output;
     BotController bot;
     CollectedForms forms;
-    
+    List<ActionRule> actionRules;
+
     @BeforeEach
     void setup() {
         output = new ByteArrayOutputStream();
@@ -38,38 +40,60 @@ public class PlanningStateTests {
 
         maze = new Maze(3, 3);
         bot = new StdoutBotController(output, maze, 0, new Pos(1, 1));
+
+        actionRules = List.of(
+                new KickRule(),
+                new CollectOwnFormRule(),
+                new FinishRule(),
+                new PathPlanningRule()
+        );
     }
 
     @Test
     void stepOntoCollectableForm() {
-        var state = new PlanningState(maze, bot, forms);
-        var roundInput = new InputModels.RoundInput(ActionResult.Ok, new Form(0, 1), new Floor(), new Floor(), new Floor(), new Floor());
-        
+        var state = new PlanningState(maze, bot, forms, actionRules);
+        var roundInput = new InputModels.RoundInput(
+                ActionResult.Ok,
+                new Form(0, 1),
+                new Floor(), new Floor(), new Floor(), new Floor()
+        );
+
         assertEquals(state, state.step(maze, bot, roundInput));
 
         forms.commitForms();
-        roundInput = new InputModels.RoundInput(ActionResult.OkForm, new Floor(), new Floor(), new Floor(), new Floor(), new Floor());
+        roundInput = new InputModels.RoundInput(
+                ActionResult.OkForm,
+                new Floor(), new Floor(), new Floor(), new Floor(), new Floor()
+        );
         state.step(maze, bot, roundInput);
-        
+
         assertTrue(forms.formHasBeenCollected(1));
         assertEquals("take\n", output.toString(StandardCharsets.UTF_8));
     }
 
     @Test
     void stepOntoNonCollectableForm() {
-        var state = new PlanningState(maze, bot, forms);
-        var roundInput = new InputModels.RoundInput(ActionResult.Ok, new Form(0, 2), new Floor(), new Floor(), new Floor(), new Floor());
-        
-        assertEquals(new FinishedState(), state.step(maze, bot, roundInput));   
+        var state = new PlanningState(maze, bot, forms, actionRules);
+        var roundInput = new InputModels.RoundInput(
+                ActionResult.Ok,
+                new Form(0, 2),
+                new Floor(), new Floor(), new Floor(), new Floor()
+        );
+
+        assertEquals(new FinishedState(), state.step(maze, bot, roundInput));
         assertFalse(forms.formHasBeenCollected(2));
     }
 
     @Test
     void stepOntoEnemiesForm() {
-        var state = new PlanningState(maze, bot, forms);
-        var roundInput = new InputModels.RoundInput(ActionResult.Ok, new Form(1, 1), new Floor(), new Floor(), new Floor(), new Floor());
-        
-        assertEquals(new FinishedState(), state.step(maze, bot, roundInput));   
+        var state = new PlanningState(maze, bot, forms, actionRules);
+        var roundInput = new InputModels.RoundInput(
+                ActionResult.Ok,
+                new Form(1, 1),
+                new Floor(), new Floor(), new Floor(), new Floor()
+        );
+
+        assertEquals(new FinishedState(), state.step(maze, bot, roundInput));
         assertFalse(forms.formHasBeenCollected(1));
     }
 
@@ -86,19 +110,28 @@ public class PlanningStateTests {
         bot = new StdoutBotController(output, maze, 0, new Pos(1, 1));
         forms.setTotalForms(1);
 
-        BotState state = new PlanningState(maze, bot, forms);
-        
-        var roundInput = new InputModels.RoundInput(ActionResult.Ok, new Floor(), new Wall(), new Finish(0, 1), new Wall(), new Wall());
+        BotState state = new PlanningState(maze, bot, forms, actionRules);
+
+        var roundInput = new InputModels.RoundInput(
+                ActionResult.Ok,
+                new Floor(), new Wall(), new Finish(0, 1), new Wall(), new Wall()
+        );
         state = state.step(maze, bot, roundInput);
         assertInstanceOf(FollowingPlan.class, state);
         assertEquals("go east\n", output.toString(StandardCharsets.UTF_8));
 
-        roundInput = new InputModels.RoundInput(ActionResult.Ok, new Finish(0, 1), new Wall(), new Floor(), new Floor(), new Floor());
+        roundInput = new InputModels.RoundInput(
+                ActionResult.Ok,
+                new Finish(0, 1), new Wall(), new Floor(), new Floor(), new Floor()
+        );
         state = state.step(maze, bot, roundInput);
         assertInstanceOf(FollowingPlan.class, state);
         assertEquals("go east\ngo south\n", output.toString(StandardCharsets.UTF_8));
 
-        roundInput = new InputModels.RoundInput(ActionResult.Ok, new Finish(0, 1), new Wall(), new Floor(), new Floor(), new Floor());
+        roundInput = new InputModels.RoundInput(
+                ActionResult.Ok,
+                new Finish(0, 1), new Wall(), new Floor(), new Floor(), new Floor()
+        );
         state = state.step(maze, bot, roundInput);
         assertInstanceOf(PlanningState.class, state);
         assertEquals("go east\ngo south\ngo south\n", output.toString(StandardCharsets.UTF_8));
@@ -114,9 +147,13 @@ public class PlanningStateTests {
         forms.setTotalForms(0);
         bot = new StdoutBotController(output, maze, 0, new Pos(2, 1));
 
-        BotState state = new PlanningState(maze, bot, forms);
+        BotState state = new PlanningState(maze, bot, forms, actionRules);
 
-        var roundInput = new InputModels.RoundInput(ActionResult.Ok, new Finish(0, 0), new Wall(), new Floor(), new Floor(), new Wall());
+        var roundInput = new InputModels.RoundInput(
+                ActionResult.Ok,
+                new Finish(0, 0),
+                new Wall(), new Floor(), new Floor(), new Wall()
+        );
         assertEquals(new FinishedState(), state.step(maze, bot, roundInput));
 
         assertEquals("finish\n", output.toString(StandardCharsets.UTF_8));
@@ -132,9 +169,13 @@ public class PlanningStateTests {
         forms.setTotalForms(1);
         bot = new StdoutBotController(output, maze, 0, new Pos(2, 1));
 
-        BotState state = new PlanningState(maze, bot, forms);
+        BotState state = new PlanningState(maze, bot, forms, actionRules);
 
-        var roundInput = new InputModels.RoundInput(ActionResult.Ok, new Finish(0, 1), new Wall(), new Floor(), new Floor(), new Wall());
+        var roundInput = new InputModels.RoundInput(
+                ActionResult.Ok,
+                new Finish(0, 1),
+                new Wall(), new Floor(), new Floor(), new Wall()
+        );
         assertInstanceOf(FollowingPlan.class, state.step(maze, bot, roundInput));
 
         assertEquals("go east\n", output.toString(StandardCharsets.UTF_8));
@@ -150,9 +191,13 @@ public class PlanningStateTests {
         forms.setTotalForms(0);
         bot = new StdoutBotController(output, maze, 0, new Pos(2, 1));
 
-        BotState state = new PlanningState(maze, bot, forms);
+        BotState state = new PlanningState(maze, bot, forms, actionRules);
 
-        var roundInput = new InputModels.RoundInput(ActionResult.Ok, new Finish(1, 1), new Wall(), new Floor(), new Floor(), new Wall());
+        var roundInput = new InputModels.RoundInput(
+                ActionResult.Ok,
+                new Finish(1, 1),
+                new Wall(), new Floor(), new Floor(), new Wall()
+        );
         assertInstanceOf(FollowingPlan.class, state.step(maze, bot, roundInput));
 
         assertEquals("go east\n", output.toString(StandardCharsets.UTF_8));
@@ -171,14 +216,19 @@ public class PlanningStateTests {
         forms.setTotalForms(0);
         bot = new StdoutBotController(output, maze, 0, new Pos(1, 1));
 
+        BotState state = new PlanningState(maze, bot, forms, actionRules);
 
-        BotState state = new PlanningState(maze, bot, forms);
-
-        var roundInput = new InputModels.RoundInput(ActionResult.Ok, new Floor(), new Wall(), new Floor(), new Floor(), new Floor());
+        var roundInput = new InputModels.RoundInput(
+                ActionResult.Ok,
+                new Floor(), new Wall(), new Floor(), new Floor(), new Floor()
+        );
         assertInstanceOf(FollowingPlan.class, state = state.step(maze, bot, roundInput));
         assertEquals("go west\n", output.toString(StandardCharsets.UTF_8));
 
-        roundInput = new InputModels.RoundInput(ActionResult.Ok, new Floor(), new Wall(), new Floor(), new Wall(), new Floor());
+        roundInput = new InputModels.RoundInput(
+                ActionResult.Ok,
+                new Floor(), new Wall(), new Floor(), new Wall(), new Floor()
+        );
         assertInstanceOf(PlanningState.class, state = state.step(maze, bot, roundInput));
         assertEquals("go west\ngo west\n", output.toString(StandardCharsets.UTF_8));
     }
@@ -196,26 +246,36 @@ public class PlanningStateTests {
         forms.setTotalForms(0);
         bot = new StdoutBotController(output, maze, 0, new Pos(1, 1));
 
+        BotState state = new PlanningState(maze, bot, forms, actionRules);
 
-        BotState state = new PlanningState(maze, bot, forms);
-
-        var roundInput = new InputModels.RoundInput(ActionResult.Ok, new Floor(), new Wall(), new Floor(), new Floor(), new Floor());
+        var roundInput = new InputModels.RoundInput(
+                ActionResult.Ok,
+                new Floor(), new Wall(), new Floor(), new Floor(), new Floor()
+        );
         assertInstanceOf(FollowingPlan.class, state = state.step(maze, bot, roundInput));
         assertEquals("go south\n", output.toString(StandardCharsets.UTF_8));
 
-        roundInput = new InputModels.RoundInput(ActionResult.Ok, new Floor(), new Floor(), new Wall(), new Floor(), new Wall());
+        roundInput = new InputModels.RoundInput(
+                ActionResult.Ok,
+                new Floor(), new Floor(), new Wall(), new Floor(), new Wall()
+        );
         assertInstanceOf(FollowingPlan.class, state = state.step(maze, bot, roundInput));
         assertEquals("go south\ngo south\n", output.toString(StandardCharsets.UTF_8));
 
-        roundInput = new InputModels.RoundInput(ActionResult.Ok, new Floor(), new Floor(), new Wall(), new Floor(), new Wall());
+        roundInput = new InputModels.RoundInput(
+                ActionResult.Ok,
+                new Floor(), new Floor(), new Wall(), new Floor(), new Wall()
+        );
         assertInstanceOf(FollowingPlan.class, state = state.step(maze, bot, roundInput));
         assertEquals("go south\ngo south\ngo south\n", output.toString(StandardCharsets.UTF_8));
 
-        roundInput = new InputModels.RoundInput(ActionResult.Ok, new Floor(), new Floor(), new Floor(), new Wall(), new Wall());
+        roundInput = new InputModels.RoundInput(
+                ActionResult.Ok,
+                new Floor(), new Floor(), new Floor(), new Wall(), new Wall()
+        );
         assertInstanceOf(FollowingPlan.class, state = state.step(maze, bot, roundInput));
         assertEquals("go south\ngo south\ngo south\ngo east\n", output.toString(StandardCharsets.UTF_8));
     }
-
 
     @Test
     void takeLongerPathToAvoidEnemy() {
@@ -230,24 +290,26 @@ public class PlanningStateTests {
         forms.setTotalForms(0);
         bot = new StdoutBotController(output, maze, 0, new Pos(1, 1));
 
+        BotState state = new PlanningState(maze, bot, forms, actionRules);
 
-        BotState state = new PlanningState(maze, bot, forms);
-
-        var roundInput = new InputModels.RoundInput(ActionResult.Ok,
-            new Floor(), // currentCell
-            new Wall(), // northCell
-            new Floor(new EnemyInfo.EnemyAtDistance(2)), // eastCell
-            new Floor(), // southCell
-            new Wall() // westCell
+        var roundInput = new InputModels.RoundInput(
+                ActionResult.Ok,
+                new Floor(),                  // currentCell
+                new Wall(),                   // northCell
+                new Floor(new EnemyInfo.EnemyAtDistance(2)), // eastCell
+                new Floor(),                  // southCell
+                new Wall()                    // westCell
         );
         assertInstanceOf(FollowingPlan.class, state = state.step(maze, bot, roundInput));
         assertEquals("go south\n", output.toString(StandardCharsets.UTF_8));
 
-        roundInput = new InputModels.RoundInput(ActionResult.Ok, new Floor(), new Wall(), new Wall(), new Floor(), new Wall());
+        roundInput = new InputModels.RoundInput(
+                ActionResult.Ok,
+                new Floor(), new Wall(), new Wall(), new Floor(), new Wall()
+        );
         assertInstanceOf(FollowingPlan.class, state = state.step(maze, bot, roundInput));
         assertEquals("go south\ngo south\n", output.toString(StandardCharsets.UTF_8));
     }
-
 
     @Test
     void takeLongerPathToAvoidEnemyEvenWhenNextToUnknown() {
@@ -259,14 +321,15 @@ public class PlanningStateTests {
         """);
         bot = new StdoutBotController(output, maze, 0, new Pos(3, 1));
 
-        BotState state = new PlanningState(maze, bot, forms);
+        BotState state = new PlanningState(maze, bot, forms, actionRules);
 
-        var roundInput = new InputModels.RoundInput(ActionResult.Ok,
-            new Floor(), // currentCell
-            new Wall(), // northCell
-            new Floor(), // eastCell
-            new Wall(), // southCell
-            new Floor(new EnemyInfo.EnemyAtDistance(1)) // westCell
+        var roundInput = new InputModels.RoundInput(
+                ActionResult.Ok,
+                new Floor(), // currentCell
+                new Wall(),  // northCell
+                new Floor(), // eastCell
+                new Wall(),  // southCell
+                new Floor(new EnemyInfo.EnemyAtDistance(1)) // westCell
         );
         state = state.step(maze, bot, roundInput);
         assertEquals("go east\n", output.toString(StandardCharsets.UTF_8));
