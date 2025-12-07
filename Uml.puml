@@ -1,0 +1,236 @@
+@startuml
+
+
+
+
+
+
+'| -->    | A benutzt B                 |
+'| ..>    | A benutzt B abstrakt        |
+'| o-->   | A hat B (Aggregation)       |
+'| *-->   | A besteht aus B (Komposition) |
+'| <|..   | A implementiert Interface B |
+'| --|>   | A erbt von (B ist Oberklasse) |
+
+
+
+interface BotController{
++go()
++goBack()
++takeForm()
+finish()
+kick()
+}
+
+interface CellParser{
+FromLine()
+}
+
+interface BotState{
+step(Maze maze, BotController bot, InputModels.RoundInput input)
+}
+interface Cell{
+ +{static}read(in: Scanner): Cell
+ +enemyInfo(): EnemyInfo
+}
+
+
+class Floor
+class Form
+class Wall
+class Unknown
+
+interface ActionRule{
++apply(Maze maze,BotController bot,CollectedForms forms,RoundInput input,
+                    BotState currentState);
+}
+class StdoutBotController  {
+    -out : PrintStream
+    -maze : Maze
+    -playerId : int
+    -pos : Pos
+    -path : ArrayList<Pos>
+    -lastActionWasGo : boolean
+
+    +go(dir : Direction)
+    +goBack()
+    +finish()
+    +takeForm(formId : int)
+    +getCurrentPos() : Pos
+    +getPlayerId() : int
+    +kick(dir : Direction)
+}
+
+class CollectedForms{
+-totalForms: Optional<Integer>
+-collectedForms: HashSet<Integer>
++setTotalForms(totalForms: int)
++formHasbeenCollected()
++canCollectForm(form: int)
++allFormsHaveBeenCollected(): bool
++commitForms()
+}
+
+class MazeBot {
++main(args: String[])
++processRoundInput(input: RoundInput)
+}
+
+class Pos {
+ +addDirection(Direction dir)
+}
+class WalkableCell {
+    -enemyInfo : EnemyInfo
+    -mightBeKickedForm : boolean
+
+    +WalkableCell(enemyInfo : EnemyInfo)
+    +enemyInfo() : EnemyInfo
+    +mightBeKickedForm() : boolean
+    +setMightBeKickedForm()
+    +canTraverse() : boolean
+}
+
+
+
+
+
+class FinishedState{
++FinishedState()}
+}
+class FollowingPlan
+
+class PlanningState {
+-plan: ArrayList<Direction>
++followingPlan(ArrayList<Direction>
+}
+
+class KickRule
+class CollectOwnFormRule
+class FinishRule
+class PathPlanningRule
+
+
+
+' ========= Bot =========
+class FollowingPlan {
+  -plan : Path
+}
+
+class Path {
+  +Path(List<Pos> path)
+  +endCell() : Cell
+}
+
+
+class RoundInput <<record>> {
+  +maze : Maze
+  +direction : Direction
+  +playerPos : Pos
+}
+interface CellParser{
++String Keyword()
++String parse()
+}
+
+class FloorCellParser
+class FinishCellParser
+class FormCellParser
+class WallCellParser
+
+class InitialInput {
+  -mazeSizeY : int
+  -mazeSizeX : int
+  -level : int
+  -playerid : int
+  -initial : Pos
+  +mazeSizeX() : int
+  +mazeSizeY() : int
+  +level() : int
+  +playerid() : int
+  +initial() : Pos
+}
+
+class Maze  {
+    -cells : Cell[][]
+    -width : int
+    -height : int
+    +get(x : int, y : int) : Cell
+    +get(pos : Pos) : Cell
+    +getWidth() : int
+    +getHeight() : int
+    +neighbourInDirection(pos : Pos, dir : Direction) : Pos
+    +findPaths(pos : Pos, isInteresting, shouldAvoid) : List<Path>
+}
+class CellParsers <<final>> {
+    - REGISTRY : Map<String, CellParser>
+    + fromLine(line : String) : Cell
+}
+interface EnemyInfo {
+  +isEnemy()
+}
+class noEnemy
+class EnemyAtDistance
+
+
+
+
+CellParser <|.. FinishCellParser
+CellParser <|.. FloorCellParser
+CellParser <|.. FormCellParser
+CellParser <|.. WallCellParser
+
+EnemyInfo <|.. noEnemy
+EnemyInfo <|.. EnemyAtDistance
+
+Cell <|.. Floor
+Cell <|.. Finish
+Cell <|.. Wall
+Cell <|.. Form
+Cell <|.. Unknown
+
+Floor <|-- WalkableCell
+Floor <|-- WalkableCell
+
+ActionRule <|.. PathPlanningRule
+ActionRule <|.. FinishRule
+ActionRule <|.. KickRule
+ActionRule <|.. CollectOwnFormRule
+
+BotState <|.. PlanningState
+BotState <|.. FollowingPlan
+BotState <|.. FinishedState
+
+
+CellParser <-- CellParsers
+RoundInput --> CellParsers
+
+BotState --> Maze
+BotState --> RoundInput
+BotState --> BotController
+
+MazeBot --> RoundInput
+MazeBot --> CollectedForms
+MazeBot --> InitialInput
+MazeBot --> Maze
+
+StdoutBotController ..|> BotController
+
+
+BotState --> RoundInput
+Botstate --> BotController
+
+PlanningState --> CollectetedForms
+PlanningState --> Cell
+Cell --> EnemyInfo
+
+ActionRule ..> Maze
+ActionRule ..> BotController
+ActionRule ..> CollectedForms
+ActionRule ..> RoundInput
+ActionRule ..> BotState
+
+Maze--> Path
+Maze *--> Cell
+@enduml
+
+
