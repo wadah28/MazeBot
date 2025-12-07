@@ -12,4 +12,6 @@ public interface BotController {
     public Pos getCurrentPos();
 
     public int getPlayerId();
+    void kick(Direction dir);
+
 }
