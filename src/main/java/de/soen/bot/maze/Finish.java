@@ -6,4 +6,8 @@ public record Finish(int playerId, int formCount, EnemyInfo enemyInfo) implement
     }
 
     @Override public boolean canTraverse() { return true; }
+
+    @Override public boolean equals(Object other) {
+        return other instanceof Finish o && o.playerId == playerId && o.formCount == formCount;
+    }
 }

@@ -7,7 +7,6 @@ import de.soen.bot.BotController;
 import de.soen.bot.CollectedForms;
 import de.soen.bot.Direction;
 import de.soen.bot.Pos;
-import de.soen.bot.input.InputModels;
 import de.soen.bot.input.InputModels.RoundInput;
 import de.soen.bot.maze.Cell;
 import de.soen.bot.maze.Finish;
@@ -144,14 +143,15 @@ public record PlanningState(Maze maze, BotController bot, CollectedForms forms) 
                 yield finishIsUsable(finish);
             }
 
+            case Floor floor -> {
+                yield floor.mightBeForm();
+            }
+
             // Uninteresting:
             case Unknown unknown -> {
                 yield false;
             }
             case Wall wall -> {
-                yield false;
-            }
-            case Floor floor -> {
                 yield false;
             }
             case Form form -> {

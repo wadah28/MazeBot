@@ -14,7 +14,7 @@ public class CellTests {
 
     @Test
     public void floorToString() {
-        assertEquals("Floor[NoEnemy]", new Floor().toString());
+        assertEquals("Floor[false, NoEnemy]", new Floor().toString());
     }
 
     @Test

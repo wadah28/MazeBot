@@ -46,16 +46,33 @@ public class Maze {
         return this.cells[pos.x()][pos.y()];
     }
 
+    public int getWidth() {
+        return this.width;
+    }
+
+    public int getHeight() {
+        return this.height;
+    }
+
     public String toString() {
+        return toString(null);
+    }
+
+    public String toString(Integer playerFilter) {
         var sb = new StringBuilder();
         for (int y = 0; y < this.height; y++) {
             for (int x = 0; x < this.width; x++) {
                 char cell = switch (this.cells[x][y]) {
                     case Unknown unknown -> '?';
-                    case Floor floor -> ' ';
+                    case Floor floor -> floor.mightBeForm() ? '.' : ' ';
                     case Wall wall -> '#';
                     case Finish finish -> Integer.toString(finish.playerId()).charAt(0);
-                    case Form form -> (char)(((int) 'A') + (form.formId() - 1));
+                    case Form form -> {
+                        var c = (char)(((int) 'A') + (form.formId() - 1));
+                        if (playerFilter == null) yield c;
+                        if (form.playerId() == playerFilter) yield c;
+                        yield ' ';
+                    }
                 };
                 sb.append(cell);
             }

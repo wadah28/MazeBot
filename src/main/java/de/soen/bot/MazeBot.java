@@ -8,7 +8,11 @@ import de.soen.bot.input.InputModels.RoundInput;
 import de.soen.bot.input.InputModels.RoundInput.ActionResult;
 import de.soen.bot.maze.Cell;
 import de.soen.bot.maze.Finish;
+import de.soen.bot.maze.Floor;
+import de.soen.bot.maze.Form;
 import de.soen.bot.maze.Maze;
+import de.soen.bot.maze.Unknown;
+
 import java.text.ParseException;
 import java.util.Scanner;
 
@@ -55,9 +59,10 @@ public class MazeBot {
         var pos = botController.getCurrentPos();
 
         maze.set(pos, input.currentCell());
+        insertSensorReadingIntoMaze(pos, input.currentCell());
         for (var dir : Direction.all) {
             var neighbour = maze.neighbourInDirection(pos, dir);
-            maze.set(neighbour, input.neighbouringCell(dir));
+            insertSensorReadingIntoMaze(neighbour, input.neighbouringCell(dir));
         }
 
         for (Cell cell : new Cell[] { input.currentCell(), input.northCell(), input.southCell(), input.westCell(), input.eastCell() }) {
@@ -67,7 +72,7 @@ public class MazeBot {
         }
 
         System.err.println(input);
-        System.err.println(maze);
+        System.err.println(maze.toString(botController.getPlayerId()));
 
         state = state.step(maze, botController, input);
 
@@ -75,5 +80,35 @@ public class MazeBot {
         System.err.println("BotState: " + state);
 
         return state instanceof FinishedState;
+    }
+
+    private void insertSensorReadingIntoMaze(Pos pos, Cell cell) {
+        var previous = maze.get(pos);
+        maze.set(pos, cell);
+
+        if (previous instanceof Unknown)
+            return;
+
+        if (previous instanceof Form previousForm && previousForm.playerId() == botController.getPlayerId()) {
+            if (!previousForm.equals(cell)) {
+                invalidateFormPositions();
+            }
+        }
+        if (cell instanceof Form form && form.playerId() == botController.getPlayerId()) {
+            if (!previous.equals(cell)) {
+                invalidateFormPositions();;
+            }
+        }
+    }
+
+    private void invalidateFormPositions() {
+        for (int x = 0; x < maze.getWidth(); x++) {
+            for (int y = 0; y < maze.getHeight(); y++) {
+                var cell = maze.get(x, y);
+                if (cell instanceof Floor floor) {
+                    floor.setMightBeForm();
+                }
+            }
+        }
     }
 }

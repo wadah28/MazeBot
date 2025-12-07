@@ -9,4 +9,8 @@ public record Wall(EnemyInfo enemyInfo) implements Cell {
     public String toString() {
         return "Wall";
     }
+
+    @Override public boolean equals(Object other) {
+        return other instanceof Wall;
+    }
 }

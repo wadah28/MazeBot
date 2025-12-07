@@ -9,4 +9,8 @@ public record Unknown(EnemyInfo enemyInfo) implements Cell {
     public String toString() {
         return "Unknown";
     }
+    
+    @Override public boolean equals(Object other) {
+        return other instanceof Unknown;
+    }
 }
