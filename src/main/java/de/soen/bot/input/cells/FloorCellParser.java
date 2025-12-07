@@ -13,11 +13,13 @@ public class FloorCellParser implements CellParser {
     }
 
     @Override public Cell parse(String[] tokens) throws ParseException {
-        if (tokens.length > 2)
-            throw new ParseException("FLOOR maximal einen Parameter", 0);
         if(!(tokens[0].equals("FLOOR"))){
             throw new ParseException("Kein FLOOR", 0);
         }
+
+        if (tokens.length > 2)
+            throw new ParseException("FLOOR maximal einen Parameter", 0);
+
         var enemyInfo = tokens.length > 1 ? EnemyInfo.parse(tokens[1]) : EnemyInfo.NoEnemy;
         return new Floor(enemyInfo);
     }
