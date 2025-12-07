@@ -8,10 +8,10 @@ import de.soen.bot.input.InputModels.RoundInput;
 import de.soen.bot.input.InputModels.RoundInput.ActionResult;
 import de.soen.bot.maze.Cell;
 import de.soen.bot.maze.Finish;
-import de.soen.bot.maze.Floor;
 import de.soen.bot.maze.Form;
 import de.soen.bot.maze.Maze;
 import de.soen.bot.maze.Unknown;
+import de.soen.bot.maze.WalkableCell;
 
 import java.text.ParseException;
 import java.util.Scanner;
@@ -90,23 +90,23 @@ public class MazeBot {
             return;
 
         if (previous instanceof Form previousForm && previousForm.playerId() == botController.getPlayerId()) {
+            // We previously saw a Form for us here.
+
+            // If the form is no longer there,
             if (!previousForm.equals(cell)) {
-                invalidateFormPositions();
-            }
-        }
-        if (cell instanceof Form form && form.playerId() == botController.getPlayerId()) {
-            if (!previous.equals(cell)) {
-                invalidateFormPositions();;
+                // then the form has moved to some other position.
+
+                walkableCellsMightBeKickedForm();
             }
         }
     }
 
-    private void invalidateFormPositions() {
+    private void walkableCellsMightBeKickedForm() {
         for (int x = 0; x < maze.getWidth(); x++) {
             for (int y = 0; y < maze.getHeight(); y++) {
                 var cell = maze.get(x, y);
-                if (cell instanceof Floor floor) {
-                    floor.setMightBeForm();
+                if (cell instanceof WalkableCell walkableCell) {
+                    walkableCell.setMightBeKickedForm();
                 }
             }
         }
