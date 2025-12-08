@@ -189,7 +189,7 @@ Cell <|.. Form
 Cell <|.. Unknown
 
 Floor <|-- WalkableCell
-Floor <|-- WalkableCell
+Form <|-- WalkableCell
 
 ActionRule <|.. PathPlanningRule
 ActionRule <|.. FinishRule
@@ -216,7 +216,6 @@ MazeBot --> Maze
 StdoutBotController ..|> BotController
 
 
-BotState --> RoundInput
 Botstate --> BotController
 
 PlanningState --> CollectetedForms
