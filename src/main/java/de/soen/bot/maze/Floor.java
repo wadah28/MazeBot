@@ -14,6 +14,6 @@ public final class Floor extends WalkableCell implements Cell {
     }
 
     @Override public String toString() {
-        return "Floor[" + mightBeKickedForm() + ", " + enemyInfo + "]";
+        return "Floor[" + enemyInfo + "]";
     }
 }

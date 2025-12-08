@@ -14,7 +14,7 @@ import de.soen.bot.maze.Floor;
 import de.soen.bot.maze.Form;
 import de.soen.bot.maze.Maze;
 import de.soen.bot.maze.Unknown;
-import de.soen.bot.maze.WalkableCell;
+import de.soen.bot.maze.UnknownWalkableCell;
 import de.soen.bot.maze.Wall;
 
 public record PlanningState(Maze maze, BotController bot, CollectedForms forms) implements BotState {
@@ -102,14 +102,14 @@ public record PlanningState(Maze maze, BotController bot, CollectedForms forms) 
         // Any known cell which is next to an Unknown cell, is interesting.
         if (!(maze.get(pos) instanceof Unknown) && isNextToUnknownCell(pos)) return true;
 
-        if (maze.get(pos) instanceof WalkableCell walkableCell && walkableCell.mightBeKickedForm()) return true;
-
         return switch (maze.get(pos)) {
             // The finish is certainly interesting,
             case Finish finish -> {
                 // if it is usable yet.
                 yield finishIsUsable(finish);
             }
+
+            case UnknownWalkableCell unknownWalkable -> true;
 
             // Uninteresting:
             case Unknown unknown -> {

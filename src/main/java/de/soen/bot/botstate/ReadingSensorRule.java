@@ -9,6 +9,7 @@ import de.soen.bot.maze.Cell;
 import de.soen.bot.maze.Form;
 import de.soen.bot.maze.Maze;
 import de.soen.bot.maze.Unknown;
+import de.soen.bot.maze.UnknownWalkableCell;
 import de.soen.bot.maze.WalkableCell;
 
 public class ReadingSensorRule implements ActionRule {
@@ -46,9 +47,11 @@ public class ReadingSensorRule implements ActionRule {
     private void walkableCellsMightBeKickedForm(Maze maze) {
         for (int x = 0; x < maze.getWidth(); x++) {
             for (int y = 0; y < maze.getHeight(); y++) {
-                var cell = maze.get(x, y);
-                if (cell instanceof WalkableCell walkable) {
-                    walkable.setMightBeKickedForm();
+                var pos = new Pos(x, y);
+                var cell = maze.get(pos);
+                
+                if (cell instanceof WalkableCell) {
+                    maze.set(pos, new UnknownWalkableCell());
                 }
             }
         }
