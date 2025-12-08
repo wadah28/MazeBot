@@ -76,20 +76,26 @@ class FinishedState <<state>> {
 }
 
 ' === Rules ===
-class KickRule <<rule>> {
+interface ActionRule {
   + apply(maze, bot, forms, input, currentState) : BotState
+}
+
+class KickRule <<rule>> {
 }
 
 class CollectOwnFormRule <<rule>> {
-  + apply(maze, bot, forms, input, currentState) : BotState
 }
 
 class FinishRule <<rule>> {
-  + apply(maze, bot, forms, input, currentState) : BotState
 }
 
 class PathPlanningRule <<rule>> {
-  + apply(maze, bot, forms, input, currentState) : BotState
+}
+
+class ReadingSensorRule <<rule>> {
+}
+
+class RememberFormCountRule <<rule>> {
 }
 
 ' === Maze & Cells ===
@@ -156,9 +162,9 @@ enum "RoundInput.ActionResult" as ActionResult
 
 ' === Beziehungen ===
 
-MazeBot --> Maze
-MazeBot --> BotController
-MazeBot --> CollectedForms
+MazeBot x-- "maze" Maze
+MazeBot x-- "botController" BotController
+MazeBot x-- "forms" CollectedForms
 MazeBot o--> BotState
 MazeBot ..> InitialInput
 MazeBot ..> RoundInput
@@ -174,11 +180,18 @@ ActionRule <|.. KickRule
 ActionRule <|.. CollectOwnFormRule
 ActionRule <|.. FinishRule
 ActionRule <|.. PathPlanningRule
+ActionRule <|.. RememberFormCountRule
+ActionRule <|.. ReadingSensorRule
 
-PlanningState --> Maze
+' PlanningState --> Maze
 PlanningState --> BotController
 PlanningState --> CollectedForms
-PlanningState --> "0..*" ActionRule
+
+MazeBot -- "0..*" ActionRule
+
+' ActionRule --> Maze
+' ActionRule --> CollectedForms
+' ActionRule --> BotState
 
 FollowingPlan --> "1" BotState : stateAfterPlan
 
