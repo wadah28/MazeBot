@@ -1,15 +1,39 @@
-@startuml
+@startuml ClassDiagram
+
 skinparam classAttributeIconSize 0
 
 ' === Interfaces / Basis-Typen ===
-interface BotController
+interface BotController {
+  + go(dir : Direction)
+  + goBack()
+  + finish()
+  + takeForm(formId : int)
+  + kick(dir : Direction)
+  + getCurrentPos() : Pos
+  + getPlayerId() : int
+  + kick(dir : Direction)
+}
+
 interface BotState
 interface ActionRule
 
-class MazeBot
-class CollectedForms
-class Pos
-enum Direction
+class MazeBot {}
+
+class CollectedForms {
+  + setTotalForms(totalForms : int)
+  + formHasBeenCollected(form : int): boolean
+  + canCollectForm(form : int): boolean
+  + addCollectedForm(form : int)
+  + allFormsHaveBeenCollected(): boolean
+  + commitForms()
+}
+class Pos {
+  + x(): int
+  + y(): int
+}
+enum Direction {
+  + {static} all: Direction[]
+}
 
 class StdoutBotController {
   - out : PrintStream
@@ -73,17 +97,31 @@ class Maze {
   - cells : Cell[][]
   - width : int
   - height : int
+  + get(pos: Pos): Cell
+  + set(pos: Pos, cell: Cell)
   + neighbourInDirection(pos : Pos, dir : Direction) : Pos
   + findPaths(pos : Pos, isInteresting, shouldAvoid) : List<Path>
   + getWidth() : int
   + getHeight() : int
 }
 
-class "Maze.Path" as MazePath {
+class "ArrayList<Pos>" as ArrayList_Pos
+
+class Path {
+  + endCell(): Cell
 }
 
-abstract class Cell
-abstract class WalkableCell
+ArrayList_Pos <|-- Path
+Maze +-- Path
+
+
+abstract class Cell {
+  + canTraverse(): boolean
+}
+abstract class WalkableCell {
+  + mightBeKickedForm(): boolean
+  + setMightBeKickedForm()
+}
 class Floor
 class Form {
   + playerId() : int
