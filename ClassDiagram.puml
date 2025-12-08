@@ -125,8 +125,6 @@ abstract class Cell {
   + canTraverse(): boolean
 }
 abstract class WalkableCell {
-  + mightBeKickedForm(): boolean
-  + setMightBeKickedForm()
 }
 class Floor
 class Form {
@@ -157,6 +155,29 @@ class "InputModels.RoundInput" as RoundInput {
   + southCell() : Cell
   + westCell() : Cell
 }
+
+' RoundInput --> Cell
+
+interface CellParser{
+  +keyword(): String
+  +parse(tokens: String[]): Cell
+}
+
+class FloorCellParser
+class FinishCellParser
+class FormCellParser
+class WallCellParser
+class CellParsers <<final>> {
+    - REGISTRY : Map<String, CellParser>
+    + fromLine(line : String) : Cell
+}
+
+CellParser <|.. FinishCellParser
+CellParser <|.. FloorCellParser
+CellParser <|.. FormCellParser
+CellParser <|.. WallCellParser
+CellParser <-- CellParsers
+RoundInput --> CellParsers
 
 enum "RoundInput.ActionResult" as ActionResult
 
@@ -189,7 +210,11 @@ PlanningState --> CollectedForms
 
 MazeBot -- "0..*" ActionRule
 
-' ActionRule --> Maze
+class Maze_ {
+
+}
+
+ActionRule --right--> Maze_
 ' ActionRule --> CollectedForms
 ' ActionRule --> BotState
 
