@@ -1,10 +1,8 @@
 package de.soen.bot.botstate;
-import de.soen.bot.input.InputModels.InitialInput;
 
 import java.util.List;
 
 public final class ActionRules {
-    static InitialInput init ;
     private ActionRules() {}
 
     public static List<ActionRule> defaultRules(int level) {

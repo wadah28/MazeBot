@@ -19,6 +19,9 @@ public class KickRule implements ActionRule {
                           CollectedForms forms,
                           RoundInput input,
                           BotState currentState) {
+        if (!enabeled){
+            return null ;
+        }
 
         if (!(input.currentCell() instanceof Form form)) {
             return null;
