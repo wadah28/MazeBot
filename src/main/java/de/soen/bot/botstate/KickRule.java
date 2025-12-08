@@ -7,6 +7,11 @@ import de.soen.bot.input.InputModels.RoundInput;
 import de.soen.bot.maze.*;
 
 public class KickRule implements ActionRule {
+    private final boolean enabeled ;
+
+    public KickRule(boolean enabeled) {
+        this.enabeled = enabeled;
+    }
 
     @Override
     public BotState apply(Maze maze,

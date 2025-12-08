@@ -42,7 +42,7 @@ public class PlanningStateTests {
         bot = new StdoutBotController(output, maze, 0, new Pos(1, 1));
 
         actionRules = List.of(
-                new KickRule(),
+                new KickRule(true),
                 new CollectOwnFormRule(),
                 new FinishRule(),
                 new PathPlanningRule()

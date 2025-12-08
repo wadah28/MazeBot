@@ -34,7 +34,7 @@ public class KickRuleTests {
         forms = new CollectedForms();
         maze = new Maze(3, 3);
         bot = new StdoutBotController(output, maze, 0, new Pos(1, 1));
-        rule = new KickRule();
+        rule = new KickRule(true);
 
         // einfacher Dummy-PlanningState (ohne Rules – werden hier nicht gebraucht)
         planningState = new PlanningState(maze, bot, forms, java.util.List.of());

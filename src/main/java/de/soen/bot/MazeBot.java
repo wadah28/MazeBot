@@ -30,7 +30,7 @@ public class MazeBot {
         this.botController = new StdoutBotController(System.out, maze, init.playerId(), init.initialPos());
         this.forms = new CollectedForms();
 
-        List<ActionRule> rules = ActionRules.defaultRules();
+        List<ActionRule> rules = ActionRules.defaultRules(init.level());
         state = new PlanningState(maze, botController, forms, rules);
     }
 
