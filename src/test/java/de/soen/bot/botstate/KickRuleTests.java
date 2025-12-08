@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.*;
 import de.soen.bot.input.InputModels.InitialInput;
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
-import java.util.Date;
 import java.util.List;
 
 import de.soen.bot.*;
@@ -23,7 +22,6 @@ public class KickRuleTests {
     CollectedForms forms;
     KickRule rule;
     BotState planningState;
-    private Floor[][] cells;
 
     @BeforeEach
     void setup() {
@@ -40,7 +38,6 @@ public class KickRuleTests {
     @Test
     void kickRuleFalseLevel(){
         var init = new InitialInput(3,3,3,1,new Pos(1,1));
-        MazeBot mazeBot = new MazeBot(init);
         List<ActionRule> rules = ActionRules.defaultRules(init.level());
         boolean kickActive = false ;
         for (var rule : rules) {
@@ -53,7 +50,6 @@ public class KickRuleTests {
     @Test
     void kickRuleTrueLevel(){
         var init = new InitialInput(3,3,4,1,new Pos(1,1));
-        MazeBot mazeBot = new MazeBot(init);
         List<ActionRule> rules = ActionRules.defaultRules(init.level());
         boolean kickActive = false ;
         for (var rule : rules) {
