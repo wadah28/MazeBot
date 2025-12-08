@@ -202,6 +202,7 @@ WalkableCell <|-- Form
 WalkableCell <|-- Finish
 Cell <|-- Wall
 Cell <|-- Unknown
+UnknownWalkableCell <|--left-- WalkableCell
 
 CollectedForms "1" o-- "0..*" Form
 
