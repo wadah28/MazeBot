@@ -38,7 +38,12 @@ public class MazeBot {
             boolean finished = false;
             while (!finished) {
                 var input = RoundInput.readRoundInput(in);
+
+                System.err.println(input);
+                System.err.println(bot.maze.toString(bot.botController.getPlayerId()));
                 finished = bot.processRoundInput(input);
+                System.err.println("Position of bot: " + bot.botController.getCurrentPos());
+                System.err.println("BotState: " + bot.state);
             }
 
         } catch (ParseException e) {
@@ -68,13 +73,7 @@ public class MazeBot {
             }
         }
 
-        System.err.println(input);
-        System.err.println(maze.toString(botController.getPlayerId()));
-
         state = state.step(maze, botController, input);
-
-        System.err.println("Position of bot: " + botController.getCurrentPos());
-        System.err.println("BotState: " + state);
 
         return state instanceof FinishedState;
     }

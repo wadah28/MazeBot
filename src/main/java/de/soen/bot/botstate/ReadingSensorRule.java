@@ -19,7 +19,9 @@ public class ReadingSensorRule implements ActionRule {
                    InputModels.RoundInput input,
                    BotState currentState) {
         var pos = bot.getCurrentPos();
-        insertSensorReadingIntoMaze(maze, bot, pos, input.currentCell());
+
+        maze.set(pos, input.currentCell());
+
         for (var dir : Direction.all) {
             var neighbour = maze.neighbourInDirection(pos, dir);
             insertSensorReadingIntoMaze(maze, bot, neighbour, input.neighbouringCell(dir));
@@ -30,7 +32,7 @@ public class ReadingSensorRule implements ActionRule {
     private void insertSensorReadingIntoMaze(Maze maze, BotController bot, Pos pos, Cell cell) {
         var previous = maze.get(pos);
         maze.set(pos, cell);
-        if (previous instanceof Unknown)
+        if (previous instanceof Unknown || previous instanceof UnknownWalkableCell)
             return;
 
         // haben wir früher unser Formular hier gesehen?
@@ -49,7 +51,7 @@ public class ReadingSensorRule implements ActionRule {
             for (int y = 0; y < maze.getHeight(); y++) {
                 var pos = new Pos(x, y);
                 var cell = maze.get(pos);
-                
+
                 if (cell instanceof WalkableCell) {
                     maze.set(pos, new UnknownWalkableCell());
                 }
