@@ -17,22 +17,12 @@ import de.soen.bot.maze.Unknown;
 import de.soen.bot.maze.WalkableCell;
 import de.soen.bot.maze.Wall;
 
-public record PlanningState(Maze maze, BotController bot, CollectedForms forms , List<ActionRule> rules) implements BotState {
-
-
+public record PlanningState(Maze maze, BotController bot, CollectedForms forms) implements BotState {
     @Override
     public BotState step(Maze maze, BotController bot, RoundInput input) {
-
-        for (var rule : rules) {
-            BotState next = rule.apply(maze, bot, forms, input, this);
-            if (next != null) {
-                return next;
-            }
-        }
-
-        System.err.println("Failed to make progress.");
-        return new FinishedState();
+        return this;
     }
+
     @Override
     public final String toString() {
         return this.getClass().getSimpleName();

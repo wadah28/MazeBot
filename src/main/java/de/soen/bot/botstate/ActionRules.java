@@ -7,6 +7,8 @@ public final class ActionRules {
 
     public static List<ActionRule> defaultRules(int level) {
         return List.of(
+                new ReadingSensorRule(),
+                new RememberFormCountRule(),
                 new KickRule((level>=4)),
                 new CollectOwnFormRule(),
                 new FinishRule(),

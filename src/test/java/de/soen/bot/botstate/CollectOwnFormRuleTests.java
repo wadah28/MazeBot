@@ -36,7 +36,7 @@ public class CollectOwnFormRuleTests {
         bot = new StdoutBotController(output, maze, 0, new Pos(1, 1));
         rule = new CollectOwnFormRule();
 
-        planningState = new PlanningState(maze, bot, forms, List.of());
+        planningState = new PlanningState(maze, bot, forms);
     }
 
     @Test

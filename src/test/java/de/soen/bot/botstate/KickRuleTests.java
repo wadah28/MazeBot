@@ -37,7 +37,7 @@ public class KickRuleTests {
         rule = new KickRule(true);
 
         // einfacher Dummy-PlanningState (ohne Rules – werden hier nicht gebraucht)
-        planningState = new PlanningState(maze, bot, forms, java.util.List.of());
+        planningState = new PlanningState(maze, bot, forms);
     }
 
     @Test

@@ -36,7 +36,7 @@ public class FinishRuleTests {
         bot = new StdoutBotController(output, maze, 0, new Pos(1, 1));
         rule = new FinishRule();
 
-        planningState = new PlanningState(maze, bot, forms, List.of());
+        planningState = new PlanningState(maze, bot, forms);
     }
 
     @Test

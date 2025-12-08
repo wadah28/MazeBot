@@ -6,12 +6,7 @@ import de.soen.bot.input.InputModels.InitialInput;
 import de.soen.bot.input.InputModels.RoundInput;
 import de.soen.bot.input.InputModels.RoundInput.ActionResult;
 
-import de.soen.bot.maze.Cell;
-import de.soen.bot.maze.Finish;
-import de.soen.bot.maze.Form;
 import de.soen.bot.maze.Maze;
-import de.soen.bot.maze.Unknown;
-import de.soen.bot.maze.WalkableCell;
 
 import java.text.ParseException;
 import java.util.List;
@@ -23,6 +18,7 @@ public class MazeBot {
     private final BotController botController;
     private BotState state;
     private final CollectedForms forms;
+    private final List<ActionRule> actionRules;
 
     public MazeBot(InitialInput init) {
 
@@ -30,8 +26,8 @@ public class MazeBot {
         this.botController = new StdoutBotController(System.out, maze, init.playerId(), init.initialPos());
         this.forms = new CollectedForms();
 
-        List<ActionRule> rules = ActionRules.defaultRules(init.level());
-        state = new PlanningState(maze, botController, forms, rules);
+        this.actionRules = ActionRules.defaultRules(init.level());
+        state = new PlanningState(maze, botController, forms);
     }
 
     public static void main(String[] args) {
@@ -64,24 +60,11 @@ public class MazeBot {
             botController.goBack();
         }
 
-        var pos = botController.getCurrentPos();
-
-        maze.set(pos, input.currentCell());
-        insertSensorReadingIntoMaze(pos, input.currentCell());
-        for (var dir : Direction.all) {
-            var neighbour = maze.neighbourInDirection(pos, dir);
-            insertSensorReadingIntoMaze(neighbour, input.neighbouringCell(dir));
-        }
-
-        for (Cell cell : new Cell[]{
-                input.currentCell(),
-                input.northCell(),
-                input.southCell(),
-                input.westCell(),
-                input.eastCell()
-        }) {
-            if (cell instanceof Finish finish) {
-                forms.setTotalForms(finish.formCount());
+        for (var rule : this.actionRules) {
+            BotState next = rule.apply(maze, botController, forms, input, state);
+            if (next != null) {
+                state = next;
+                return state instanceof FinishedState;
             }
         }
 
@@ -94,33 +77,5 @@ public class MazeBot {
         System.err.println("BotState: " + state);
 
         return state instanceof FinishedState;
-    }
-
-    private void insertSensorReadingIntoMaze(Pos pos, Cell cell) {
-        var previous = maze.get(pos);
-        maze.set(pos, cell);
-        if (previous instanceof Unknown)
-            return;
-
-        // haben wir früher unser Formular hier gesehen?
-        if (previous instanceof Form prevForm
-                && prevForm.playerId() == botController.getPlayerId()) {
-
-            // und ist es jetzt weg → vermutlich gekickt
-            if (!prevForm.equals(cell)) {
-                walkableCellsMightBeKickedForm();
-            }
-        }
-    }
-
-    private void walkableCellsMightBeKickedForm() {
-        for (int x = 0; x < maze.getWidth(); x++) {
-            for (int y = 0; y < maze.getHeight(); y++) {
-                var cell = maze.get(x, y);
-                if (cell instanceof WalkableCell walkable) {
-                    walkable.setMightBeKickedForm();
-                }
-            }
-        }
     }
 }
