@@ -97,6 +97,9 @@ class ReadingSensorRule <<rule>> {
 
 class RememberFormCountRule <<rule>> {
 }
+class TakeSheetRule <<rule>> {
+
+}
 
 ' === Maze & Cells ===
 class Maze {
@@ -171,11 +174,13 @@ class CellParsers <<final>> {
     - REGISTRY : Map<String, CellParser>
     + fromLine(line : String) : Cell
 }
+class SheetCellParser
 
 CellParser <|.. FinishCellParser
 CellParser <|.. FloorCellParser
 CellParser <|.. FormCellParser
 CellParser <|.. WallCellParser
+Cellparser <|.. SheetCellParser
 CellParser <-- CellParsers
 RoundInput --> CellParsers
 
@@ -203,6 +208,7 @@ ActionRule <|.. FinishRule
 ActionRule <|.. PathPlanningRule
 ActionRule <|.. RememberFormCountRule
 ActionRule <|.. ReadingSensorRule
+ActionRule <|.. TakeSheetRule
 
 ' PlanningState --> Maze
 PlanningState --> BotController
