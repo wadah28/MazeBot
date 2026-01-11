@@ -1,0 +1,259 @@
+@startuml ClassDiagram
+
+skinparam classAttributeIconSize 0
+
+' =======================
+' Package: de.soen.bot
+' =======================
+package "de.soen.bot" {
+
+  interface BotController {
+    + go(dir : Direction)
+    + goBack()
+    + finish()
+    + takeForm(formId : int)
+    + kick(dir : Direction)
+    + getCurrentPos() : Pos
+    + getPlayerId() : int
+    + kick(dir : Direction)
+  }
+
+  class MazeBot {}
+
+  class CollectedForms {
+    + setTotalForms(totalForms : int)
+    + formHasBeenCollected(form : int): boolean
+    + canCollectForm(form : int): boolean
+    + addCollectedForm(form : int)
+    + allFormsHaveBeenCollected(): boolean
+    + commitForms()
+  }
+
+  class Pos {
+    + x(): int
+    + y(): int
+  }
+
+  enum Direction {
+    + {static} all: Direction[]
+  }
+
+  class StdoutBotController {
+    - out : PrintStream
+    - maze : Maze
+    - playerId : int
+    - pos : Pos
+    - path : ArrayList<Pos>
+    - lastActionWasGo : boolean
+    + go(dir : Direction)
+    + goBack()
+    + finish()
+    + takeForm(formId : int)
+    + kick(dir : Direction)
+    + getCurrentPos() : Pos
+    + getPlayerId() : int
+  }
+}
+
+' =======================
+' Package: de.soen.bot.botstate
+' =======================
+package "de.soen.bot.botstate" {
+
+  interface BotState
+  interface ActionRule {
+    + apply(maze, bot, forms, input, currentState) : BotState
+  }
+
+  class PlanningState <<state>> {
+    - maze : Maze
+    - bot : BotController
+    - forms : CollectedForms
+    - rules : List<ActionRule>
+    + step(maze, bot, input) : BotState
+    ..Heuristics..
+    + isCellInteresting(pos : Pos) : boolean
+    + shouldAvoidCell(pos : Pos, input) : boolean
+    + chooseBestPath(paths, input) : Maze.Path
+  }
+
+  class FollowingPlan <<state>> {
+    - plan : ArrayList<Pos>
+    - history : ArrayList<Pos>
+    - stateAfterPlan : BotState
+    + step(maze, bot, input) : BotState
+  }
+
+  class FinishedState <<state>> {
+    + step(maze, bot, input) : BotState
+  }
+
+  class KickRule <<rule>>
+  class CollectOwnFormRule <<rule>>
+  class FinishRule <<rule>>
+  class PathPlanningRule <<rule>>
+  class ReadingSensorRule <<rule>>
+  class RememberFormCountRule <<rule>>
+  class TakeSheetRule <<rule>>
+}
+
+' =======================
+' Package: de.soen.bot.maze
+' =======================
+package "de.soen.bot.maze" {
+
+  class Maze {
+    - cells : Cell[][]
+    - width : int
+    - height : int
+    + get(pos: Pos): Cell
+    + set(pos: Pos, cell: Cell)
+    + neighbourInDirection(pos : Pos, dir : Direction) : Pos
+    + findPaths(pos : Pos, isInteresting, shouldAvoid) : List<Path>
+    + getWidth() : int
+    + getHeight() : int
+  }
+
+  class Path {
+    + endCell(): Cell
+  }
+
+  abstract class Cell {
+    + canTraverse(): boolean
+  }
+
+  abstract class WalkableCell
+  class Floor
+  class Form {
+    + playerId() : int
+    + formId() : int
+  }
+  class Finish {
+    + playerId() : int
+    + formCount() : int
+  }
+  class Wall
+  class Unknown
+  class Sheet
+  class UnknownWalkableCell
+  class WalkableCell_
+}
+
+' =======================
+' Package: de.soen.bot.input
+' =======================
+package "de.soen.bot.input" {
+
+  class "InputModels.InitialInput" as InitialInput {
+    + mazeSizeX() : int
+    + mazeSizeY() : int
+    + level() : int
+    + playerId() : int
+    + initialPos() : Pos
+  }
+
+  class "InputModels.RoundInput" as RoundInput {
+    + lastActionResult() : ActionResult
+    + currentCell() : Cell
+    + northCell() : Cell
+    + eastCell() : Cell
+    + southCell() : Cell
+    + westCell() : Cell
+  }
+
+  enum "RoundInput.ActionResult" as ActionResult
+}
+
+' =======================
+' Package: de.soen.bot.input.cells
+' =======================
+package "de.soen.bot.input.cells" {
+
+  interface CellParser{
+    +keyword(): String
+    +parse(tokens: String[]): Cell
+  }
+
+  class FloorCellParser
+  class FinishCellParser
+  class FormCellParser
+  class WallCellParser
+  class SheetCellParser
+
+  class CellParsers <<final>> {
+      - REGISTRY : Map<String, CellParser>
+      + fromLine(line : String) : Cell
+  }
+}
+
+' === As-is helper aliasing (unchanged relationships)
+class "ArrayList<Pos>" as ArrayList_Pos
+ArrayList_Pos <|-- Path
+Maze +-- Path
+
+' =======================
+' Beziehungen (unverändert)
+' =======================
+
+MazeBot x-- "maze" Maze
+MazeBot x-- "botController" BotController
+MazeBot x-- "forms" CollectedForms
+MazeBot o--> BotState
+MazeBot ..> InitialInput
+MazeBot ..> RoundInput
+MazeBot ..> ActionResult
+
+BotController <|.. StdoutBotController
+
+BotState <|.. PlanningState
+BotState <|.. FollowingPlan
+BotState <|.. FinishedState
+
+ActionRule <|.. KickRule
+ActionRule <|.. CollectOwnFormRule
+ActionRule <|.. FinishRule
+ActionRule <|.. PathPlanningRule
+ActionRule <|.. RememberFormCountRule
+ActionRule <|.. ReadingSensorRule
+ActionRule <|.. TakeSheetRule
+
+RoundInput --> CellParsers
+CellParser <|.. FinishCellParser
+CellParser <|.. FloorCellParser
+CellParser <|.. FormCellParser
+CellParser <|.. WallCellParser
+CellParser <|.. SheetCellParser
+CellParser <-- CellParsers
+
+FollowingPlan --> "1" BotState : stateAfterPlan
+
+Maze *-- Cell
+Cell <|-- WalkableCell
+WalkableCell <|-- Floor
+WalkableCell <|-- Form
+WalkableCell <|-- Finish
+Cell <|-- Wall
+Cell <|-- Unknown
+UnknownWalkableCell <|--left-- WalkableCell
+
+CollectedForms "1" o-- "0..*" Form
+
+note top of ActionRule
+Strategy + Chain of Responsibility:
+Liste von Regeln, die nacheinander
+aufgerufen werden.
+end note
+
+note top of Maze
+Flyweight:
+eine Unknown-Instanz wird im
+ganzen Grid wiederverwendet.
+end note
+
+note right of MazeBot
+Facade:
+Einfacher Einstiegspunkt vor
+dem ganzen Bot-System.
+end note
+
+@enduml

@@ -180,7 +180,7 @@ CellParser <|.. FinishCellParser
 CellParser <|.. FloorCellParser
 CellParser <|.. FormCellParser
 CellParser <|.. WallCellParser
-Cellparser <|.. SheetCellParser
+CellParser <|.. SheetCellParser
 CellParser <-- CellParsers
 RoundInput --> CellParsers
 
