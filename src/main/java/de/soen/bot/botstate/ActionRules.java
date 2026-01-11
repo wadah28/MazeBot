@@ -11,6 +11,7 @@ public final class ActionRules {
                 new RememberFormCountRule(),
                 new KickRule((level>=4)),
                 new CollectOwnFormRule(),
+                new TakeSheetRule(),
                 new FinishRule(),
                 new PathPlanningRule()
         );

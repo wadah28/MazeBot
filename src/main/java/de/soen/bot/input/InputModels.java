@@ -50,10 +50,12 @@ public final class InputModels {
         public enum ActionResult {
             Ok,
             OkForm,
+            OkSheet,
             Blocked,
             WrongOrder,
             NotYours,
             Talking,
+            Taking,
             Empty;
 
             public static ActionResult readActionResult(Scanner in) throws ParseException {
@@ -61,11 +63,13 @@ public final class InputModels {
                 return switch (line) {
                     case "OK" -> Ok;
                     case "OK FORM" -> OkForm;
+                    case "OK SHEET" -> OkSheet;
                     case "NOK BLOCKED" -> Blocked;
                     case "NOK WRONGORDER" -> WrongOrder;
                     case "NOK NOTYOURS" -> NotYours;
                     case "NOK EMPTY" -> Empty;
                     case "NOK TALKING" -> Talking;
+                    case "NOK TAKING" -> Taking;
                     default -> {
                         if (line.startsWith("OK ")) {
                             yield Ok;

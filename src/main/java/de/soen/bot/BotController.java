@@ -7,11 +7,13 @@ public interface BotController {
 
     public void finish();
 
-    public void takeForm(int formId);
+    public void take();
 
     public Pos getCurrentPos();
 
     public int getPlayerId();
-    void kick(Direction dir);
 
+    public void kick(Direction dir);
+
+    public void stall();
 }

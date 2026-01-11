@@ -13,6 +13,7 @@ import de.soen.bot.maze.Finish;
 import de.soen.bot.maze.Floor;
 import de.soen.bot.maze.Form;
 import de.soen.bot.maze.Maze;
+import de.soen.bot.maze.Sheet;
 import de.soen.bot.maze.Unknown;
 import de.soen.bot.maze.UnknownWalkableCell;
 import de.soen.bot.maze.Wall;
@@ -123,6 +124,9 @@ public record PlanningState(Maze maze, BotController bot, CollectedForms forms) 
             }
             case Form form -> {
                 yield form.playerId() == bot.getPlayerId() && forms.canCollectForm(form.formId());
+            }
+            case Sheet sheet -> {
+                yield !forms.allFormsHaveBeenCollected();
             }
         };
     }

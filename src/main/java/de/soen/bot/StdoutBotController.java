@@ -45,7 +45,7 @@ public class StdoutBotController implements BotController {
         lastActionWasGo = false;
     }
 
-    public void takeForm(int formId) {
+    public void take() {
         out.println("take");
         lastActionWasGo = false;
     }
@@ -67,6 +67,11 @@ public class StdoutBotController implements BotController {
             case West  -> "west";
         };
         out.println("kick " + dirName);
+        lastActionWasGo = false;
     }
 
+    public void stall() {
+        out.println("position");
+        lastActionWasGo = false;
+    }
 }

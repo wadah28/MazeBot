@@ -30,8 +30,8 @@ public class StdoutBotControllerTests {
         var byteArray = new ByteArrayOutputStream();
         
         var bot = new StdoutBotController(byteArray, new Maze(2, 2), 0, new Pos(0, 0));
-        bot.takeForm(12);
-        bot.takeForm(42);
+        bot.take();
+        bot.take();
 
         var output = byteArray.toString(StandardCharsets.UTF_8);
         assertEquals("take\ntake\n", output);

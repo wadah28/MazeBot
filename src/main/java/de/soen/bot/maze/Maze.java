@@ -68,6 +68,7 @@ public class Maze {
                     case Floor floor -> ' ';
                     case Wall wall -> '#';
                     case Finish finish -> Integer.toString(finish.playerId()).charAt(0);
+                    case Sheet sheet -> '=';
                     case Form form -> {
                         var c = (char)(((int) 'A') + (form.formId() - 1));
                         if (playerFilter == null) yield c;

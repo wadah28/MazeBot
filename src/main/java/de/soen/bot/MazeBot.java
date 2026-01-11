@@ -60,8 +60,13 @@ public class MazeBot {
             forms.commitForms();
         }
 
+        if (last == ActionResult.OkSheet) {
+            botController.stall();
+            return false;
+        }
+
         // Wenn Go fehlgeschlagen → Position zurücksetzen
-        if (last == ActionResult.Blocked || last == ActionResult.Talking) {
+        if (last == ActionResult.Blocked || last == ActionResult.Talking || last == ActionResult.Taking) {
             botController.goBack();
         }
 

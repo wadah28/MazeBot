@@ -19,7 +19,7 @@ public class CollectOwnFormRule implements ActionRule {
                 && form.playerId() == bot.getPlayerId()
                 && forms.canCollectForm(form.formId())) {
 
-            bot.takeForm(form.formId());
+            bot.take();
             forms.addCollectedForm(form.formId());
 
             return currentState;
